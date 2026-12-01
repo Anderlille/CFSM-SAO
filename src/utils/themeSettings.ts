@@ -862,25 +862,22 @@ export function normalizePingLossColors(
   const defaults: PingLossColors = isEva
     ? {
         zero: "#7c3aed",
-        loss: "#f58d39",
         low: "#f58d39",
-        medium: "#f58d39",
-        high: "#f58d39",
+        medium: "#ea4f2e",
+        high: "#e52c2c"
       }
     : isDivergence
       ? {
           zero: "#ff7700",
-          loss: "#facc15",
           low: "#facc15",
-          medium: "#facc15",
-          high: "#facc15",
+          medium: "#c2410c",
+          high: "#dc2626",
         }
       : fallbackTheme === "default"
         ? {
             zero: "#10b981",
-            loss: "#ef4444",
-            low: "#ef4444",
-            medium: "#ef4444",
+            low: "#eab308",
+            medium: "#f97316",
             high: "#ef4444",
           }
         : (typeof fallbackThemeOrDefaults === "object" && fallbackThemeOrDefaults !== null
