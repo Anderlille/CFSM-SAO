@@ -278,7 +278,7 @@ export const STATUS_BAR_PRESETS: readonly StatusBarPreset[] = [
     },
     lossColors: {
       zero: "#ff7700",
-      low: "#facc15",
+      low: "#eab308",
       medium: "#c2410c",
       high: "#dc2626",
     },
@@ -869,7 +869,7 @@ export function normalizePingLossColors(
     : isDivergence
       ? {
           zero: "#ff7700",
-          low: "#facc15",
+          low: "#eab308",
           medium: "#c2410c",
           high: "#dc2626",
         }
