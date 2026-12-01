@@ -214,9 +214,8 @@ export const STATUS_BAR_PRESETS: readonly StatusBarPreset[] = [
     },
     lossColors: {
       zero: "#10b981",
-      loss: "#ef4444",
-      low: "#ef4444",
-      medium: "#ef4444",
+      low: "#eab308",
+      medium: "#f97316",
       high: "#ef4444",
     },
     metricColors: {
@@ -247,10 +246,9 @@ export const STATUS_BAR_PRESETS: readonly StatusBarPreset[] = [
     },
     lossColors: {
       zero: "#7c3aed",
-      loss: "#f58d39",
       low: "#f58d39",
-      medium: "#f58d39",
-      high: "#f58d39",
+      medium: "#ea4f2e",
+      high: "#e52c2c",
     },
     metricColors: {
       cpu: "#7c3aed",
@@ -280,10 +278,9 @@ export const STATUS_BAR_PRESETS: readonly StatusBarPreset[] = [
     },
     lossColors: {
       zero: "#ff7700",
-      loss: "#facc15",
       low: "#facc15",
-      medium: "#facc15",
-      high: "#facc15",
+      medium: "#c2410c",
+      high: "#dc2626",
     },
     metricColors: {
       cpu: "#ff7700",
