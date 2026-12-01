@@ -222,13 +222,13 @@ export function resolveCustomLossColor(
   }
   const c = colors ?? DEFAULT_PING_LOSS_COLORS;
   if (pct === 0) return c.zero;
-  if (c.loss) return c.loss;
-  // 兼容未提供 loss 的旧阈值测试或配置对象
+  // 三档颜色有实际区分时，优先按阈值渲染渐变；c.loss 只在三档没区分（如云雾抹茶）时才兜底。
   if (thresholds && c.low && c.medium && c.high && (c.low !== c.high || c.medium !== c.high)) {
     if (pct <= thresholds.low) return c.low;
     if (pct <= thresholds.medium) return c.medium;
     return c.high;
   }
+  if (c.loss) return c.loss;
   return (
     c.loss ??
     c.low ??
