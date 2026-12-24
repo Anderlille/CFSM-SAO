@@ -1,12 +1,28 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Activity, Clock3, Unplug } from "lucide-react";
+import { Clock3 } from "lucide-react";
 import { useAppearance } from "@/hooks/useAppearance";
 import type { HomepagePingDisplayLine } from "@/types/cfsm";
 import { formatClockTime, trimFixed } from "@/utils/format";
 import { CanvasStrip, safeCanvasColor } from "./CanvasStrip";
 import { PingLineSwitcher } from "./PingLineSwitcher";
-import { curvePath, curveSample, curveY, drawPingCurves, type CurveColors, type CurveSample } from "./pingCurve";
+import { curveFade, curvePath, curveSample, curveY, drawPingCurves, type CurveColors, type CurveSample } from "./pingCurve";
 import { resolveTouchBucketIndex, TOUCH_BUCKET_HOLD_MS } from "./touchBucketPick";
+
+function MetricIcon({ metric }: { metric: "latency" | "loss" }) {
+  return (
+    <svg className={`ping-icon-${metric}`} viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+      {metric === "latency" ? (
+        <path d="M1 8h4l2-5 3 10 2-5h3" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <g fill="currentColor">
+          <rect x="1.5" y="8" width="3" height="6" rx=".7" />
+          <rect x="6.5" y="2" width="3" height="12" rx=".7" />
+          <rect x="11.5" y="5" width="3" height="9" rx=".7" />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 type CurveLine = Pick<HomepagePingDisplayLine, "taskName" | "lastValue" | "loss" | "loadState" | "buckets">;
 
@@ -52,10 +68,20 @@ const MiniPlot = memo(function MiniPlot({ samples, peak, height }: PlotProps) {
         return (
           <g key={metric}>
             <linearGradient id={`${id}-${metric}`} gradientUnits="userSpaceOnUse" x2={width}>
-              {paths.stops.map(({ offset, color }, i) => <stop key={i} offset={offset} stopColor={color} />)}
+              {paths.stops.map(({ offset, color, opacity }, i) => (
+                <stop key={i} offset={offset} stopColor={color} stopOpacity={opacity} />
+              ))}
             </linearGradient>
-            <path d={paths.area} fill={ink} opacity=".12" />
-            <path d={paths.line} fill="none" stroke="var(--text-tertiary)" opacity=".22" strokeWidth={weight + 1.2} />
+            <linearGradient id={`${id}-${metric}-fade`} gradientUnits="userSpaceOnUse"
+              x1="0" x2="0" y1={metric === "latency" ? 0 : height * 0.65}
+              y2={Math.floor(metric === "latency" ? height * 0.69 : height) - 1}>
+              {curveFade.map(({ offset, alpha }) => <stop key={offset} offset={offset} stopColor="white" stopOpacity={alpha} />)}
+            </linearGradient>
+            <mask id={`${id}-${metric}-mask`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
+              <rect width={width} height={height} fill={`url(#${id}-${metric}-fade)`} />
+            </mask>
+            <path d={paths.area} fill={ink} mask={`url(#${id}-${metric}-mask)`} />
+            <path d={paths.line} fill="none" stroke="var(--text-tertiary)" opacity=".12" strokeWidth={weight + 1.2} />
             <path d={paths.line} fill="none" stroke={ink} strokeWidth={weight} />
           </g>
         );
@@ -122,8 +148,8 @@ export function PingCurves({ uuid, lines, colors, density = "large" }: {
       aria-label={lines.length === 1 ? "单线延迟与丢包曲线" : "三网延迟与丢包曲线"}>
       <div className="ping-curve-header tabular" data-active={active != null}>
         <Clock3 size={12} />{density === "list" && active == null ? lines[0]?.taskName : period}
-        <span><Activity size={12} />{active == null ? "最新延迟" : "时段延迟"}</span>
-        <span><Unplug size={11} />{active == null ? "平均丢包" : "时段丢包"}</span>
+        <span><MetricIcon metric="latency" />{active == null ? "最新延迟" : "时段延迟"}</span>
+        <span><MetricIcon metric="loss" />{active == null ? "平均丢包" : "时段丢包"}</span>
       </div>
       {lines.map((line, slot) => {
         const samples = rows[slot];
@@ -136,8 +162,8 @@ export function PingCurves({ uuid, lines, colors, density = "large" }: {
               {uuid ? <PingLineSwitcher uuid={uuid} slot={slot} taskName={line.taskName} />
                 : <span className="multi-ping-name">{line.taskName}</span>}
               {line.loadState === "error" && line.lastValue != null && <small>上次数据</small>}
-              <span className="multi-ping-value tabular"><Activity size={12} />{value.latency}</span>
-              <span className="multi-ping-value tabular"><Unplug size={11} />{value.loss}</span>
+              <span className="multi-ping-value tabular"><MetricIcon metric="latency" />{value.latency}</span>
+              <span className="multi-ping-value tabular"><MetricIcon metric="loss" />{value.loss}</span>
             </div>
             <div
               className="ping-curve-track"

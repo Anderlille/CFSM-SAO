@@ -26,7 +26,7 @@ describe("三网曲线", () => {
   });
 
   it("单线图在缺样处断开，分段颜色跟随延迟和丢包各自的阈值", () => {
-    const samples = [bucket, { ...bucket, value: 80, loss: 3 }, { ...bucket, total: 0 }, bucket]
+    const samples = [bucket, { ...bucket, value: 80, loss: 3 }, { ...bucket, total: 0 }, { ...bucket, loss: 17 }]
       .map(b => curveSample(b, colors));
     const points = samples.map(s => curveY(s, 80, 36));
     const latency = curvePath(samples, points, "latency", 10, 24);
@@ -34,10 +34,24 @@ describe("三网曲线", () => {
     for (const paths of [latency, loss]) {
       expect(paths.line.match(/M/g)).toHaveLength(2);
       expect(paths.area.match(/Z/g)).toHaveLength(2);
-      expect(paths.stops.map(s => s.offset)).toEqual([0, 0.25, 0.25, 0.5, 0.75, 1]);
+      expect(paths.stops.map(s => s.offset)).toEqual([0.125, 0.375, 0.875]);
     }
-    expect(latency.stops[2].color).toBe("#ffaa11");
-    expect(loss.stops[2].color).toBe("#ddaa00");
+    expect(latency.stops[1].color).toBe("#ffaa11");
+    expect(loss.stops[1].color).toBe("#ddaa00");
+  });
+
+  it("连续零丢包不绘制横线，仍可读取 0%，相邻丢包峰分别起落", () => {
+    const samples = [0, 0, 6, 0, 0, 4, 0, 0].map(loss => curveSample({ ...bucket, loss }, colors));
+    const points = samples.map(s => curveY(s, 80, 36));
+    const flat = curvePath(samples.slice(0, 2), points.slice(0, 2), "loss", 10, 36);
+    expect(flat.line).toBe("");
+    expect(flat.area).toBe("");
+    expect(points[0].loss).not.toBeNull();
+    const peaks = curvePath(samples, points, "loss", 10, 36);
+    expect(peaks.stops.map(s => s.opacity)).toEqual([0, 0, 1, 0, 0, 1, 0, 0]);
+    expect(peaks.line.match(/M/g)).toHaveLength(2);
+    expect(peaks.line).not.toContain("H");
+    expect(curvePath(samples, points, "latency", 10, 25).line).not.toBe("");
   });
 
   it("旧设置默认保留光柱，独立保存曲线开关", () => {

@@ -629,9 +629,10 @@
   font-size: 11.5px;
 }
 
-.ping-curve-head svg {
-  color: var(--text-tertiary);
-}
+.ping-curves .ping-icon-latency { color: #0369a1; }
+.ping-curves .ping-icon-loss { color: #7e22ce; }
+:root[data-appearance="dark"] .ping-curves .ping-icon-latency { color: #38bdf8; }
+:root[data-appearance="dark"] .ping-curves .ping-icon-loss { color: #c084fc; }
 
 .ping-curve-track {
   position: relative;
