@@ -306,7 +306,7 @@ export function CompactHealthBars({
         });
         const style = {
           "--compact-health-height": `${slot.heightFraction * 100}%`,
-          "--compact-health-color": slot.color,
+          "--compact-health-color": slot.hatch?.background ?? slot.color,
           backgroundImage: slot.hatch && lossHatchGradient(slot.hatch),
           opacity: slot.alpha,
         } as CSSProperties;

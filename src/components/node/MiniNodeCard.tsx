@@ -277,11 +277,12 @@ export function MiniHealthBars({
   buckets: PingOverviewBucket[];
   kind: "latency" | "loss";
 }) {
-  const width = Math.max(1, buckets.length * 4 - 1);
+  // 柱体按比例布局，斜纹保持 CSS 像素尺寸，避免 viewBox 横向拉伸改变纹理角度。
+  const unit = 100 / Math.max(1, buckets.length * 4 - 1);
   const theme = useThemeSettings();
   const isDark = useAppearance() === "dark";
   const patternPrefix = useId();
-  const patterns = new Map<string, { id: string; color: string; hatch: LossHatch }>();
+  const patterns = new Map<string, { id: string; hatch: LossHatch }>();
   const lossOptions = {
     lossThresholds: theme.pingLossThresholds,
     lossColors: theme.pingLossColors,
@@ -295,7 +296,6 @@ export function MiniHealthBars({
     const key = `${slot.color}:${slot.hatch.stroke}`;
     const pattern = patterns.get(key) ?? {
       id: `${patternPrefix}-loss-${patterns.size}`,
-      color: slot.color,
       hatch: slot.hatch,
     };
     patterns.set(key, pattern);
@@ -330,8 +330,6 @@ export function MiniHealthBars({
     <div className="mini-health-chart-wrap">
       <svg
         className="mini-health-bars"
-        viewBox={`0 0 ${width} 16`}
-        preserveAspectRatio="none"
         aria-hidden
         onPointerDown={(event) => {
           if (supportsFineHover(event.pointerType)) return;
@@ -362,7 +360,7 @@ export function MiniHealthBars({
       >
         {patterns.size > 0 && (
           <defs>
-            {Array.from(patterns.values(), ({ id, color, hatch }) => (
+            {Array.from(patterns.values(), ({ id, hatch }) => (
               <pattern
                 key={id}
                 id={id}
@@ -371,25 +369,27 @@ export function MiniHealthBars({
                 height={hatch.spacing}
                 patternTransform="rotate(45)"
               >
-                <rect width={hatch.spacing} height={hatch.spacing} fill={color} />
+                <rect width={hatch.spacing} height={hatch.spacing} fill={hatch.background} />
                 <rect width={hatch.lineWidth} height={hatch.spacing} fill={hatch.stroke} />
+                <rect x={(hatch.lineWidth - 0.5) / 2} width="0.5" height={hatch.spacing} fill={hatch.accent} />
               </pattern>
             ))}
           </defs>
         )}
         {bars.map((slot, index) => {
-          const barHeight = 16 * slot.heightFraction;
+          const barHeight = 100 * slot.heightFraction;
 
           return (
             <rect
               key={buckets[index].index}
               className="mini-health-bar"
               data-selected={hoveredIndex === index ? "true" : undefined}
-              x={index * 4}
-              y={16 - barHeight}
-              width="3"
-              height={barHeight}
-              rx="1.25"
+              x={`${index * 4 * unit}%`}
+              y={`${100 - barHeight}%`}
+              width={`${3 * unit}%`}
+              height={`${barHeight}%`}
+              rx={`${1.25 * unit}%`}
+              ry={`${1.25 / 16 * 100}%`}
               fill={slot.color}
               opacity={slot.alpha}
             />

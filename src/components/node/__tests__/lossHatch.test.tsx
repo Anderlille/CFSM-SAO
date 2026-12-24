@@ -72,13 +72,30 @@ describe("loss bar fill", () => {
           expect(slots[0].color).toBe(preset.zero);
           expect(slots[0].hatch).toBeUndefined();
           expect(slots[4].hatch).toBeUndefined();
+          const tiers = slots.slice(1, 4);
+          expect(new Set(tiers.map(slot => slot.hatch?.background)).size).toBe(id === "aurora" ? 1 : 3);
+          expect(new Set(tiers.map(slot => slot.hatch?.stroke)).size).toBe(id === "aurora" ? 1 : 3);
           for (const i of [1, 2, 3, 5]) {
-            expect(slots[i].hatch).toMatchObject({ lineWidth, spacing: step / Math.SQRT2 });
+            expect(slots[i].hatch).toMatchObject({
+              lineWidth, spacing: step / Math.SQRT2, accent: expect.any(String),
+            });
           }
           expect(slots[5]).toEqual(slots[3]);
         }
       }
     });
+
+  it.each([
+    ["default", 3, true, "#3b1616", "rgba(248, 113, 113, 0.75)", "rgba(248, 113, 113, 0.6)"],
+    ["eva", 1, false, "#ffedd5", "rgba(234, 88, 12, 0.9)", "rgba(234, 88, 12, 0.65)"],
+  ] as const)("uses the original %s hatch background and both strokes", (id, index, isDark, background, stroke, accent) => {
+    const slot = healthBarSlotModel(buckets[index], "loss", {
+      lossColors: STATUS_BAR_PRESETS.find(p => p.id === id)!.lossColors,
+      enablePingLossHatch: true,
+      isDark,
+    });
+    expect(slot.hatch).toMatchObject({ background, stroke, accent });
+  });
 
   it("keeps threshold boundaries and custom colors with a legacy single loss color", () => {
     const options = {
@@ -106,6 +123,7 @@ describe("loss bar fill", () => {
     const slots = buckets.map(bucket => healthBarSlotModel(bucket, "loss", options));
     expect(slots.map(slot => !!slot.hatch)).toEqual([false, true, true, true, false, true]);
     expect(slots[1].hatch?.stroke).toContain("rgba(0, 0, 0");
+    expect(slots[1].hatch?.background).toBe(slots[1].color);
   });
 
   it("uses the dark matcha background for the hatch without changing zero loss", () => {

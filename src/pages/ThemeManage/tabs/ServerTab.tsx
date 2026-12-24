@@ -1,4 +1,4 @@
-import { lossBarPaint, lossHatchGradient } from "@/components/node/lossBarPaint";
+import { lossBarPaint } from "@/components/node/lossBarPaint";
 import { useAppearance } from "@/hooks/useAppearance";
 import {
   Activity,
@@ -1098,8 +1098,10 @@ export function ServerTab({
                   ? { color: currentColor }
                   : lossBarPaint(currentColor, draft.enablePingLossHatch, isDark, draft.pingLossColors);
                 const swatchStyle = {
-                  backgroundColor: paint.color,
-                  backgroundImage: paint.hatch && lossHatchGradient(paint.hatch),
+                  backgroundColor: paint.hatch?.background ?? paint.color,
+                  // 官方取色块用较疏的单层斜纹，光柱预览仍使用实际绘制参数。
+                  backgroundImage: paint.hatch &&
+                    `repeating-linear-gradient(45deg, ${paint.hatch.stroke} 0 2px, transparent 2px 4.5px)`,
                 };
 
                 return (

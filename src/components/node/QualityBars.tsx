@@ -54,7 +54,7 @@ export function QualityBars({
           enablePingLossHatch: effectiveEnableHatch,
           isDark,
         });
-        return { ...slot, tone: safeCanvasColor(slot.color) };
+        return { ...slot, tone: safeCanvasColor(slot.hatch?.background ?? slot.color) };
       });
     },
     [buckets, redrawKey, effectiveThresholds, effectiveColors, effectiveEnableHatch, isDark],
@@ -100,11 +100,9 @@ export function QualityBars({
           ctx.lineTo(x + offset + barHeight, y);
         }
         ctx.stroke();
-        if (accent) {
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
         ctx.restore();
       });
 
