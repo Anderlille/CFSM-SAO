@@ -132,7 +132,6 @@ export function ThemeManage() {
     resetPingLatency,
     patchPingLossThreshold,
     patchPingLossColor,
-    resetPingLossTier,
     resetPingLoss,
     patchTrafficSpectrumColor,
     patchMetricColor,
@@ -622,7 +621,6 @@ export function ThemeManage() {
               resetPingLatency={resetPingLatency}
               patchPingLossThreshold={patchPingLossThreshold}
               patchPingLossColor={patchPingLossColor}
-              resetPingLossTier={resetPingLossTier}
               resetPingLoss={resetPingLoss}
               patchTrafficSpectrumColor={patchTrafficSpectrumColor}
               patchMetricColor={patchMetricColor}

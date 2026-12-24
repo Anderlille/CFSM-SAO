@@ -941,10 +941,16 @@ export function normalizePingLossThresholds(val: unknown): PingLossThresholds {
 }
 
 // 卡片配色可独立于全站配色切换。按完整三档识别预设，不能只看共用的低档黄色。
-export function matchingLossPreset({ low, medium, high }: Pick<PingLossColors, "low" | "medium" | "high">) {
+function matchingLossPreset({ low, medium, high }: Pick<PingLossColors, "low" | "medium" | "high">) {
   return STATUS_BAR_PRESETS.find(({ lossColors: colors }) =>
     colors.low === low && colors.medium === medium && colors.high === high
-  )?.lossColors;
+  );
+}
+
+/** 修改某一档后，沿用该套卡片的纹理和重置色，不受全站大盘主题影响。 */
+export function lossStylePreset(colors: PingLossColors) {
+  return matchingLossPreset(colors)
+    ?? STATUS_BAR_PRESETS.find(p => p.lossColors.zero === colors.zero);
 }
 
 export function normalizePingLossColors(
@@ -975,7 +981,7 @@ export function normalizePingLossColors(
 
   // 旧版省略了 loss，保存时又用 low 补齐。只修复已知预设，保留自定义配色。
   if (!isValidHexColor(candidate.loss) || loss === low) {
-    loss = matchingLossPreset({ low, medium, high })?.loss ?? loss;
+    loss = matchingLossPreset({ low, medium, high })?.lossColors.loss ?? loss;
   }
   return {
     zero,

@@ -6,6 +6,7 @@ import {
   type HomepagePingTaskBindings,
 } from "@/utils/pingTasks";
 import {
+  lossStylePreset,
   normalizeCardMetricColors,
   normalizeOverviewCards,
   normalizePingLatencyColors,
@@ -24,6 +25,11 @@ import {
 import { normalizeNodeIdentityList } from "@/utils/nodeIdentity";
 import { normalizeHomeGroupOrder } from "@/utils/homeNodes";
 import type { ThemeDraft } from "./types";
+
+export function lossDefaultsForDraft(draft: ThemeDraft) {
+  const preset = lossStylePreset(draft.pingLossColors);
+  return preset?.lossColors ?? normalizePingLossColors(undefined, draft.matrixColorTheme);
+}
 
 export function localDateInputMax() {
   const now = new Date();

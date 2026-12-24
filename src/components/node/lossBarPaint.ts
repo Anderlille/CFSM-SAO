@@ -1,5 +1,5 @@
 import type { PingLossColors } from "@/types/cfsm";
-import { matchingLossPreset } from "@/utils/themeSettings";
+import { lossStylePreset } from "@/utils/themeSettings";
 
 export interface LossHatch {
   stroke: string;
@@ -10,7 +10,7 @@ export interface LossHatch {
 }
 
 /** 官方光柱以水平步长绘制 45° 斜纹，CSS 和 SVG 需要法向间距。 */
-function officialHatch(stroke: string, accent: string, lineWidth: number, step: number) {
+function officialHatch(stroke: string, accent: string | undefined, lineWidth: number, step: number) {
   return { stroke, accent, lineWidth, spacing: step / Math.SQRT2 };
 }
 
@@ -20,14 +20,10 @@ export function lossBarPaint(
   dark: boolean,
   colors?: PingLossColors,
 ): { color: string; hatch?: LossHatch } {
-  // 预设开启斜纹时使用官方统一警示色。纯色模式和自定义三档保留各自的分档色。
-  if (hatched && colors) {
-    const preset = matchingLossPreset(colors);
-    if (preset?.loss) color = colors.loss && colors.loss !== colors.low ? colors.loss : preset.loss;
-  }
   const hex = color.trim().toLowerCase().replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3");
-  const matcha = hex === "#dce5da" || hex === "#1c251b";
-  const gold = hex === "#facc15" || hex === "#24160e";
+  const single = !colors || (colors.low === colors.medium && colors.medium === colors.high);
+  const matcha = single && (hex === "#dce5da" || hex === "#1c251b");
+  const gold = single && (hex === "#facc15" || hex === "#24160e");
   if (matcha) color = dark ? "#1c251b" : "#dce5da";
   if (gold) color = dark ? "#24160e" : "#facc15";
   if (!hatched) return { color };
@@ -46,33 +42,15 @@ export function lossBarPaint(
       1.1, 3.2,
     ) };
   }
-  if (hex === "#ef4444" || hex === "#dc2626") {
-    return {
-      color: dark ? "#3b1616" : "#fee2e2",
-      hatch: officialHatch(
-        dark ? "rgba(248, 113, 113, 0.75)" : "rgba(220, 38, 38, 0.75)",
-        dark ? "rgba(248, 113, 113, 0.6)" : "rgba(220, 38, 38, 0.6)",
-        1.3, 2.4,
-      ),
-    };
-  }
-  if (hex === "#f58d39" || hex === "#f97316") {
-    return {
-      color: dark ? "#281710" : "#ffedd5",
-      hatch: officialHatch(
-        dark ? "rgba(245, 141, 57, 0.95)" : "rgba(234, 88, 12, 0.9)",
-        dark ? "rgba(245, 141, 57, 0.75)" : "rgba(234, 88, 12, 0.65)",
-        1.2, 3,
-      ),
-    };
-  }
-  // 其余分档色和自定义色保留原底色，按亮度选择对比色，避免深色底上画黑线。
+  // 颜色已按丢包率选定。预设只决定斜纹的线宽和间距，不得覆盖分档底色。
+  const preset = colors && lossStylePreset(colors);
   const rgb = Number.parseInt(hex.slice(1), 16);
   const brightness = (rgb >> 16) * 0.299 + ((rgb >> 8) & 255) * 0.587 + (rgb & 255) * 0.114;
-  return { color, hatch: {
-    stroke: brightness > 145 ? "rgba(0, 0, 0, 0.42)" : "rgba(255, 255, 255, 0.58)",
-    lineWidth: 1.15, spacing: 2.7,
-  } };
+  const stroke = brightness > 95 ? "rgba(0, 0, 0, 0.46)" : "rgba(255, 255, 255, 0.52)";
+  if (preset?.id === "default") return { color, hatch: officialHatch(stroke, undefined, 1.3, 2.4) };
+  if (preset?.id === "eva") return { color, hatch: officialHatch(stroke, undefined, 1.2, 3) };
+  if (preset?.id === "divergence") return { color, hatch: officialHatch(stroke, undefined, 1.1, 3.2) };
+  return { color, hatch: { stroke, lineWidth: 1.15, spacing: 2.7 } };
 }
 
 export function lossHatchGradient({ stroke, lineWidth, spacing }: LossHatch) {

@@ -35,6 +35,7 @@ import {
   PREVIEW_LATENCY_BUCKETS,
   PREVIEW_LOSS_BUCKETS,
 } from "../constants";
+import { lossDefaultsForDraft } from "../utils";
 import type { ThemeDraft } from "../types";
 import type {
   MetricColorKey,
@@ -58,7 +59,6 @@ export function ServerTab({
   resetPingLatency,
   patchPingLossThreshold: _patchPingLossThreshold,
   patchPingLossColor,
-  resetPingLossTier,
   resetPingLoss,
   patchTrafficSpectrumColor,
   patchMetricColor,
@@ -91,8 +91,7 @@ export function ServerTab({
   patchPingLatencyColor: (key: keyof PingLatencyColors, val: string) => void;
   resetPingLatency: () => void;
   patchPingLossThreshold: (key: keyof PingLossThresholds, val: number) => void;
-  patchPingLossColor: (key: keyof PingLossColors, val: string) => void;
-  resetPingLossTier?: (key: keyof ThemeDraft["pingLossColors"], defaultColor: string) => void;
+  patchPingLossColor: (key: Exclude<keyof PingLossColors, "loss">, val: string) => void;
   resetPingLoss: () => void;
   patchTrafficSpectrumColor: (key: keyof TrafficSpectrumColors, val: string) => void;
   patchMetricColor: (key: MetricColorKey, color: string) => void;
@@ -120,6 +119,14 @@ export function ServerTab({
 }) {
   const appearance = useAppearance();
   const isDark = appearance === "dark";
+  const lossDefaults = lossDefaultsForDraft(draft);
+  const { low, medium } = draft.pingLossThresholds;
+  const lossRanges = {
+    zero: "0%",
+    low: `0% < 丢包率 ≤ ${low}%`,
+    medium: `${low}% < 丢包率 ≤ ${medium}%`,
+    high: `丢包率 > ${medium}%`,
+  };
 
   return (
     <>
@@ -1035,7 +1042,7 @@ export function ServerTab({
                 type="button"
                 onClick={resetPingLoss}
                 className="theme-manage-button is-compact shrink-0 flex items-center gap-1.5"
-                title="恢复为默认光柱颜色与填充效果"
+                title="恢复当前配色方案的丢包颜色和默认阈值"
               >
                 <RotateCcw size={13} />
                 重置丢包
@@ -1071,7 +1078,7 @@ export function ServerTab({
                   丢包使用斜纹填充
                 </span>
                 <span className="text-[12px] text-(--text-tertiary)">
-                  开启后使用当前配色方案的斜纹，关闭后按丢包率分档显示纯色。切换配色方案会保留此开关。
+                  斜纹叠加在各档丢包颜色上，0% 和无样本时保持纯色。
                 </span>
               </div>
               <input
@@ -1083,37 +1090,13 @@ export function ServerTab({
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              {LOSS_TIER_CONFIG.map(({ key, label, hint, defaultColor, condition }) => {
-                const effectiveDefaultColor = defaultColor || (key === "zero" ? "#10b981" : "#ef4444");
-                const currentColor =
-                  (key === "zero"
-                    ? draft.pingLossColors.zero
-                    : (draft.pingLossColors.loss ?? draft.pingLossColors.low ?? draft.pingLossColors.high)) || effectiveDefaultColor;
-
-                const handleColorChange = (newColor: string) => {
-                  patchPingLossColor(key, newColor);
-                };
-
-                const handleResetColor = () => {
-                  if (resetPingLossTier) {
-                    resetPingLossTier(key, effectiveDefaultColor);
-                  } else {
-                    handleColorChange(effectiveDefaultColor);
-                    if (key !== "zero") {
-                      patch("enablePingLossHatch", false);
-                    }
-                  }
-                };
-
-                const isHatchedSwatch = key !== "zero" && draft.enablePingLossHatch;
-                const isModified =
-                  currentColor.toLowerCase() !== effectiveDefaultColor.toLowerCase() ||
-                  (key !== "zero" && draft.enablePingLossHatch);
-
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {LOSS_TIER_CONFIG.map(({ key, label }) => {
+                const currentColor = draft.pingLossColors[key];
+                const isModified = currentColor !== lossDefaults[key];
                 const paint = key === "zero"
                   ? { color: currentColor }
-                  : lossBarPaint(currentColor, isHatchedSwatch, isDark);
+                  : lossBarPaint(currentColor, draft.enablePingLossHatch, isDark, draft.pingLossColors);
                 const swatchStyle = {
                   backgroundColor: paint.color,
                   backgroundImage: paint.hatch && lossHatchGradient(paint.hatch),
@@ -1136,16 +1119,17 @@ export function ServerTab({
                         >
                           <input
                             type="color"
+                            aria-label={label + "颜色"}
                             value={currentColor}
-                            onChange={(e) => handleColorChange(e.target.value)}
+                            onChange={(e) => patchPingLossColor(key, e.target.value)}
                           />
                         </label>
                         {isModified && (
                           <button
                             type="button"
-                            onClick={handleResetColor}
+                            onClick={() => patchPingLossColor(key, lossDefaults[key])}
                             className="text-(--text-tertiary) hover:text-(--text-primary) transition-colors p-1"
-                            title={key === "zero" ? "恢复该项默认色" : "恢复默认纯色（关闭斜纹）"}
+                            title={"恢复" + label + "默认色"}
                           >
                             <RotateCcw size={12} />
                           </button>
@@ -1153,18 +1137,7 @@ export function ServerTab({
                       </div>
                     </div>
 
-                    <p className="text-[12px] text-(--text-tertiary) leading-normal">
-                      {hint}
-                    </p>
-
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-(--hairline)">
-                      <span className="text-[11px] text-(--text-secondary) shrink-0">
-                        生效条件
-                      </span>
-                      <span className="font-mono text-[11px] text-(--text-tertiary)">
-                        {condition}
-                      </span>
-                    </div>
+                    <span className="tabular text-[12px] text-(--text-secondary)">{lossRanges[key]}</span>
                   </div>
                 );
               })}

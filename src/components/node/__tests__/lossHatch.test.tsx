@@ -42,43 +42,54 @@ function renderBars(enabled: boolean, kind: "latency" | "loss" = "loss") {
 
 describe("loss bar fill", () => {
   it.each([
-    ["default", "#ef4444", "#fee2e2", "#3b1616", 1.3, 2.4],
-    ["eva", "#f58d39", "#ffedd5", "#281710", 1.2, 3],
-    ["divergence", "#facc15", "#facc15", "#24160e", 1.1, 3.2],
-    ["aurora", "#dce5da", "#dce5da", "#1c251b", 1, 3.6],
-  ] as const)("matches the upstream %s hatch after switching presets or loading old settings",
-    (id, loss, light, dark, lineWidth, step) => {
+    ["default", ["#eab308", "#f97316", "#ef4444"], 1.3, 2.4],
+    ["eva", ["#f58d39", "#ea4f2e", "#e52c2c"], 1.2, 3],
+    ["divergence", ["#eab308", "#c2410c", "#dc2626"], 1.1, 3.2],
+    ["aurora", ["#dce5da", "#dce5da", "#dce5da"], 1, 3.6],
+  ] as const)("keeps %s tier colors under the preset hatch, including saved settings",
+    (id, expected, lineWidth, step) => {
       const preset = STATUS_BAR_PRESETS.find(p => p.id === id)!.lossColors;
-      expect(preset.loss).toBe(loss);
       // 旧版完整保存后 loss 等于 low；未保存的预设则没有 loss。
       for (const oldLoss of [undefined, preset.low, preset.loss]) {
         const settings = normalizeThemeSettings({
           matrixColorTheme: "aurora",
           pingLossColors: { ...preset, loss: oldLoss },
         });
-        expect(settings.pingLossColors.loss).toBe(loss);
         const options = {
           lossColors: settings.pingLossColors,
           lossThresholds: settings.pingLossThresholds,
         };
-        const plain = buckets.slice(1, 4).map(bucket =>
-          healthBarSlotModel(bucket, "loss", options).color);
-        expect(plain).toEqual([preset.low, preset.medium, preset.high]);
         for (const isDark of [true, false]) {
+          const plain = buckets.map(bucket => healthBarSlotModel(bucket, "loss", { ...options, isDark }));
+          expect(plain.every(slot => !slot.hatch)).toBe(true);
+          expect(plain.slice(1, 4).map(slot => slot.color)).toEqual(
+            id === "aurora" && isDark ? Array(3).fill("#1c251b") : expected,
+          );
           const slots = buckets.map(bucket => healthBarSlotModel(bucket, "loss", {
             ...options, isDark, enablePingLossHatch: true,
           }));
+          expect(slots.map(slot => slot.color)).toEqual(plain.map(slot => slot.color));
           expect(slots[0].color).toBe(preset.zero);
           expect(slots[0].hatch).toBeUndefined();
           expect(slots[4].hatch).toBeUndefined();
-          expect(slots[1]).toMatchObject({
-            color: isDark ? dark : light,
-            hatch: { lineWidth, spacing: step / Math.SQRT2, accent: expect.any(String) },
-          });
-          for (const i of [2, 3, 5]) expect(slots[i]).toEqual(slots[1]);
+          for (const i of [1, 2, 3, 5]) {
+            expect(slots[i].hatch).toMatchObject({ lineWidth, spacing: step / Math.SQRT2 });
+          }
+          expect(slots[5]).toEqual(slots[3]);
         }
       }
     });
+
+  it("keeps threshold boundaries and custom colors with a legacy single loss color", () => {
+    const options = {
+      lossColors: { zero: "#10b981", loss: "#ef4444", low: "#fff100", medium: "#f97316", high: "#ef4444" },
+      lossThresholds: { low: 2, medium: 7 },
+      enablePingLossHatch: true,
+    };
+    expect([0, 2, 2.1, 7, 7.1, 100].map(loss =>
+      healthBarSlotModel({ ...buckets[1], loss }, "loss", options).color
+    )).toEqual(["#10b981", "#fff100", "#f97316", "#f97316", "#ef4444", "#ef4444"]);
+  });
 
   it.each([false, true])("preserves hatch=%s when saving and reloading a theme", (enabled) => {
     const draft = draftFromSettings(normalizeThemeSettings({ matrixColorTheme: "eva" }));

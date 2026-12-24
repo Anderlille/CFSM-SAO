@@ -16,7 +16,6 @@ import {
   DEFAULT_CARD_METRIC_COLORS,
   DEFAULT_PING_LATENCY_COLORS,
   DEFAULT_PING_LATENCY_THRESHOLDS,
-  DEFAULT_PING_LOSS_COLORS,
   DEFAULT_PING_LOSS_THRESHOLDS,
   DEFAULT_TRAFFIC_SPECTRUM_COLORS,
   isValidHexColor,
@@ -48,6 +47,7 @@ import {
   draftFromSettings,
   draftToThemeSettings,
   localDateInputMax,
+  lossDefaultsForDraft,
   managedSettingsSignature,
   pickManagedThemeSettings,
 } from "./utils";
@@ -178,45 +178,13 @@ export function useThemeManageDraft({
   );
 
   const patchPingLossColor = useCallback(
-    (key: keyof PingLossColors, val: string) => {
+    (key: Exclude<keyof PingLossColors, "loss">, val: string) => {
       editVersionRef.current += 1;
-      setDraft((prev) => {
-        const next = {
-          ...prev.pingLossColors,
-          [key]: val,
-        };
-        if (key === "loss") {
-          next.low = val;
-          next.medium = val;
-          next.high = val;
-        }
-        return {
-          ...prev,
-          pingLossColors: next,
-        };
-      });
-    },
-    [],
-  );
-
-  const resetPingLossTier = useCallback(
-    (key: keyof PingLossColors, defaultColor: string) => {
-      editVersionRef.current += 1;
-      setDraft((prev) => {
-        const nextColors = {
-          ...prev.pingLossColors,
-          [key]: defaultColor,
-        };
-        if (key === "loss") {
-          nextColors.low = defaultColor;
-          nextColors.medium = defaultColor;
-          nextColors.high = defaultColor;
-        }
-        return {
-          ...prev,
-          pingLossColors: nextColors,
-          ...(key !== "zero" ? { enablePingLossHatch: false } : {}),
-        };
+      setDraft(prev => {
+        const next = { ...prev.pingLossColors, [key]: val };
+        // 三档相同时，旧版的单色字段也应跟随，避免重新加载后显示旧颜色。
+        if (next.low === next.medium && next.medium === next.high) next.loss = next.low;
+        return { ...prev, pingLossColors: next };
       });
     },
     [],
@@ -227,8 +195,7 @@ export function useThemeManageDraft({
     setDraft((prev) => ({
       ...prev,
       pingLossThresholds: { ...DEFAULT_PING_LOSS_THRESHOLDS },
-      pingLossColors: { ...DEFAULT_PING_LOSS_COLORS },
-      enablePingLossHatch: false,
+      pingLossColors: { ...lossDefaultsForDraft(prev) },
     }));
   }, []);
 
@@ -517,7 +484,6 @@ export function useThemeManageDraft({
     resetPingLatency,
     patchPingLossThreshold,
     patchPingLossColor,
-    resetPingLossTier,
     resetPingLoss,
     patchTrafficSpectrumColor,
     patchMetricColor,

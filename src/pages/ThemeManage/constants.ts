@@ -16,7 +16,6 @@ import type { ThemeTabId, ColorThemeOption, BootEffectOption } from "./types";
 import type { PingLatencyColors, PingOverviewBucket } from "@/types/cfsm";
 import {
   DEFAULT_PING_LATENCY_COLORS,
-  DEFAULT_PING_LOSS_COLORS,
   DEFAULT_TRAFFIC_SPECTRUM_COLORS,
 } from "@/utils/themeSettings";
 
@@ -180,20 +179,10 @@ export const LATENCY_TIER_CONFIG: readonly LatencyTierConfig[] = [
 ] as const;
 
 export const LOSS_TIER_CONFIG = [
-  {
-    key: "zero" as const,
-    label: "正常 (0%)",
-    hint: "网络通畅无丢包时的光柱颜色",
-    condition: "= 0%（无丢包）",
-    defaultColor: DEFAULT_PING_LOSS_COLORS.zero,
-  },
-  {
-    key: "loss" as const,
-    label: "丢包 (> 0%)",
-    hint: "存在丢包时的光柱颜色（启用斜纹时作为底色）",
-    condition: "> 0%（有丢包）",
-    defaultColor: DEFAULT_PING_LOSS_COLORS.loss ?? DEFAULT_PING_LOSS_COLORS.high,
-  },
+  { key: "zero", label: "无丢包" },
+  { key: "low", label: "轻度丢包" },
+  { key: "medium", label: "中度丢包" },
+  { key: "high", label: "重度丢包" },
 ] as const;
 
 export const TRAFFIC_SPECTRUM_ANCHOR_CONFIG = [
