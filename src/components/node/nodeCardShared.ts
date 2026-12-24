@@ -113,6 +113,7 @@ export function getBarGeometry(width: number, count: number): { gap: number; bar
 // 延迟与丢包都使用固定高度，严重度只由绝对值颜色表达，便于跨节点比较。
 export interface HealthBarSlotModel {
   active: boolean;
+  hatch?: LossHatch;
   /** 柱高占比(0-1)。 */
   heightFraction: number;
   /** CSS 颜色;canvas 侧需再经 safeCanvasColor 解析。 */
@@ -147,12 +148,15 @@ import type {
   PingLossThresholds,
 } from "@/types/cfsm";
 import { resolveCustomLatencyColor, resolveCustomLossColor } from "@/utils/metricTone";
+import { lossBarPaint, type LossHatch } from "./lossBarPaint";
 
 export interface HealthBarOptions {
   latencyThresholds?: PingLatencyThresholds;
   latencyColors?: PingLatencyColors;
   lossThresholds?: PingLossThresholds;
   lossColors?: PingLossColors;
+  enablePingLossHatch?: boolean;
+  isDark?: boolean;
 }
 
 const HEALTH_LOSS_BAR_HEIGHT = 0.84;
@@ -165,10 +169,13 @@ export function healthBarSlotModel(
 ): HealthBarSlotModel {
   // 掉线段不是「没采到」，是节点没了：延迟和丢包都涂满红，两排颜色一致。
   if (bucket.offline) {
+    const color = options?.lossColors?.high ?? (options?.lossThresholds || options?.lossColors
+      ? resolveCustomLossColor(100, options.lossThresholds, options.lossColors)
+      : lossHeatColor(100));
     return {
       active: true,
       heightFraction: HEALTH_LOSS_BAR_HEIGHT,
-      color: options?.lossColors?.high || (options?.lossThresholds || options?.lossColors ? resolveCustomLossColor(100, options?.lossThresholds, options?.lossColors) : lossHeatColor(100)),
+      ...(kind === "loss" ? lossBarPaint(color, !!options?.enablePingLossHatch, !!options?.isDark) : { color }),
       alpha: 0.94,
     };
   }
@@ -191,10 +198,13 @@ export function healthBarSlotModel(
   }
   const loss = bucket.loss;
   if (loss != null && Number.isFinite(loss) && bucket.total > 0) {
+    const color = options?.lossThresholds || options?.lossColors
+      ? resolveCustomLossColor(loss, options.lossThresholds, options.lossColors)
+      : lossHeatColor(loss);
     return {
       active: true,
       heightFraction: HEALTH_LOSS_BAR_HEIGHT,
-      color: options?.lossThresholds || options?.lossColors ? resolveCustomLossColor(loss, options?.lossThresholds, options?.lossColors) : lossHeatColor(loss),
+      ...(loss > 0 ? lossBarPaint(color, !!options?.enablePingLossHatch, !!options?.isDark) : { color }),
       alpha: 0.94,
     };
   }

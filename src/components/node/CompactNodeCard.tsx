@@ -22,6 +22,8 @@ import { OsLogo } from "@/components/ui/OsLogo";
 import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { HOMEPAGE_PING_BUCKET_COUNT } from "@/hooks/usePingOverview";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useAppearance } from "@/hooks/useAppearance";
+import { lossHatchGradient } from "./lossBarPaint";
 import { formatBytes } from "@/utils/format";
 import { buildTrafficHeatSpectrum, speedRateColorFromBytes, speedRateTextColor } from "@/utils/metricTone";
 import { supportsFineHover } from "@/utils/mediaQuery";
@@ -193,7 +195,7 @@ function CompactInfoRow({
   );
 }
 
-function HealthBars({
+export function CompactHealthBars({
   buckets,
   kind,
 }: {
@@ -201,6 +203,7 @@ function HealthBars({
   kind: "latency" | "loss";
 }) {
   const themeSettings = useThemeSettings();
+  const isDark = useAppearance() === "dark";
   const bars = buckets.slice(-HEALTH_BAR_COUNT);
   const containerRef = useRef<HTMLDivElement>(null);
   const touchHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -298,10 +301,13 @@ function HealthBars({
           latencyColors: themeSettings.pingLatencyColors,
           lossThresholds: themeSettings.pingLossThresholds,
           lossColors: themeSettings.pingLossColors,
+          enablePingLossHatch: themeSettings.enablePingLossHatch,
+          isDark,
         });
         const style = {
           "--compact-health-height": `${slot.heightFraction * 100}%`,
           "--compact-health-color": slot.color,
+          backgroundImage: slot.hatch && lossHatchGradient(slot.hatch),
           opacity: slot.alpha,
         } as CSSProperties;
 
@@ -712,7 +718,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
         value={ping.lastValue != null ? Math.round(ping.lastValue).toString() : emptyText}
         unit={ping.lastValue != null ? "ms" : undefined}
       >
-        <HealthBars buckets={pingBuckets} kind="latency" />
+        <CompactHealthBars buckets={pingBuckets} kind="latency" />
       </CompactHealthItem>
       <CompactHealthItem
         icon={<Unplug size={12} />}
@@ -720,7 +726,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
         value={ping.loss != null ? ping.loss.toFixed(1) : emptyText}
         unit={ping.loss != null ? "%" : undefined}
       >
-        <HealthBars buckets={pingBuckets} kind="loss" />
+        <CompactHealthBars buckets={pingBuckets} kind="loss" />
       </CompactHealthItem>
     </div>
   );

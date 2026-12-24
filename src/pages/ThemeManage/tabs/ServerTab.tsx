@@ -1,3 +1,4 @@
+import { lossBarPaint, lossHatchGradient } from "@/components/node/lossBarPaint";
 import { useAppearance } from "@/hooks/useAppearance";
 import {
   Activity,
@@ -1109,56 +1110,13 @@ export function ServerTab({
                   currentColor.toLowerCase() !== effectiveDefaultColor.toLowerCase() ||
                   (key !== "zero" && draft.enablePingLossHatch);
 
-                let swatchStyle: React.CSSProperties = { backgroundColor: currentColor };
-                let pickerValue = currentColor;
-
-                if (key !== "zero") {
-                  const c = currentColor.trim().toLowerCase();
-                  if (isHatchedSwatch) {
-                    if (c === "#dce5da" || c === "#1c251b") {
-                      swatchStyle = {
-                        backgroundColor: isDark ? "#1c251b" : "#dce5da",
-                        backgroundImage: isDark
-                          ? `repeating-linear-gradient(45deg, rgba(130, 221, 45, 0.35), rgba(130, 221, 45, 0.35) 2px, transparent 2px, transparent 4.5px)`
-                          : `repeating-linear-gradient(45deg, rgba(100, 125, 95, 0.45), rgba(100, 125, 95, 0.45) 2px, transparent 2px, transparent 4.5px)`,
-                      };
-                      pickerValue = isDark ? "#1c251b" : "#dce5da";
-                    } else if (c === "#facc15" || c === "#24160e") {
-                      swatchStyle = {
-                        backgroundColor: isDark ? "#24160e" : "#facc15",
-                        backgroundImage: isDark
-                          ? `repeating-linear-gradient(45deg, rgba(255, 119, 0, 0.45), rgba(255, 119, 0, 0.45) 2px, transparent 2px, transparent 4.5px)`
-                          : `repeating-linear-gradient(45deg, rgba(146, 64, 14, 0.75), rgba(146, 64, 14, 0.75) 2px, transparent 2px, transparent 4.5px)`,
-                      };
-                      pickerValue = isDark ? "#24160e" : "#facc15";
-                    } else if (c === "#ef4444" || c === "#dc2626" || c === "#3b1616") {
-                      swatchStyle = {
-                        backgroundColor: isDark ? "#3b1616" : "#fee2e2",
-                        backgroundImage: isDark
-                          ? `repeating-linear-gradient(45deg, rgba(248, 113, 113, 0.65), rgba(248, 113, 113, 0.65) 2px, transparent 2px, transparent 4.5px)`
-                          : `repeating-linear-gradient(45deg, rgba(220, 38, 38, 0.65), rgba(220, 38, 38, 0.65) 2px, transparent 2px, transparent 4.5px)`,
-                      };
-                      pickerValue = isDark ? "#3b1616" : "#fee2e2";
-                    } else {
-                      swatchStyle = {
-                        backgroundColor: currentColor,
-                        backgroundImage: isDark
-                          ? `repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28) 2px, transparent 2px, transparent 4.5px)`
-                          : `repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22) 2px, transparent 2px, transparent 4.5px)`,
-                      };
-                    }
-                  } else {
-                    if (isDark) {
-                      if (c === "#dce5da" || c === "#1c251b") {
-                        swatchStyle = { backgroundColor: "#1c251b" };
-                        pickerValue = "#1c251b";
-                      } else if (c === "#facc15" || c === "#24160e") {
-                        swatchStyle = { backgroundColor: "#24160e" };
-                        pickerValue = "#24160e";
-                      }
-                    }
-                  }
-                }
+                const paint = key === "zero"
+                  ? { color: currentColor }
+                  : lossBarPaint(currentColor, isHatchedSwatch, isDark);
+                const swatchStyle = {
+                  backgroundColor: paint.color,
+                  backgroundImage: paint.hatch && lossHatchGradient(paint.hatch),
+                };
 
                 return (
                   <div
@@ -1177,7 +1135,7 @@ export function ServerTab({
                         >
                           <input
                             type="color"
-                            value={pickerValue}
+                            value={currentColor}
                             onChange={(e) => handleColorChange(e.target.value)}
                           />
                         </label>

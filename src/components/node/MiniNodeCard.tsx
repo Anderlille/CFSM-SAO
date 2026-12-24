@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { HomeInstanceLink } from "./HomeInstanceLink";
 import {
   ArrowDown,
@@ -19,6 +19,8 @@ import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { resolveTouchBucketIndex, TOUCH_BUCKET_HOLD_MS } from "./touchBucketPick";
 import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useAppearance } from "@/hooks/useAppearance";
+import type { LossHatch } from "./lossBarPaint";
 import { HOMEPAGE_PING_BUCKET_COUNT } from "@/hooks/usePingOverview";
 import { speedRateTextColor } from "@/utils/metricTone";
 import { supportsFineHover } from "@/utils/mediaQuery";
@@ -268,7 +270,7 @@ function MiniFlow({
   );
 }
 
-function MiniHealthBars({
+export function MiniHealthBars({
   buckets,
   kind,
 }: {
@@ -276,6 +278,29 @@ function MiniHealthBars({
   kind: "latency" | "loss";
 }) {
   const width = Math.max(1, buckets.length * 4 - 1);
+  const theme = useThemeSettings();
+  const isDark = useAppearance() === "dark";
+  const patternPrefix = useId();
+  const patterns = new Map<string, { id: string; color: string; hatch: LossHatch }>();
+  const lossOptions = {
+    lossThresholds: theme.pingLossThresholds,
+    lossColors: theme.pingLossColors,
+    enablePingLossHatch: theme.enablePingLossHatch,
+    isDark,
+  };
+  const bars = buckets.map((bucket) => {
+    const slot = healthBarSlotModel(bucket, kind, kind === "loss" ? lossOptions : undefined);
+    if (!slot.hatch) return slot;
+    // 每张卡内同色柱共用图案，避免多张卡之间的 SVG 引用串色。
+    const key = `${slot.color}:${slot.hatch.stroke}`;
+    const pattern = patterns.get(key) ?? {
+      id: `${patternPrefix}-loss-${patterns.size}`,
+      color: slot.color,
+      hatch: slot.hatch,
+    };
+    patterns.set(key, pattern);
+    return { ...slot, color: `url(#${pattern.id})` };
+  });
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const touchHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoveredBucket = hoveredIndex == null ? null : (buckets[hoveredIndex] ?? null);
@@ -335,13 +360,29 @@ function MiniHealthBars({
           setHoveredIndex(null);
         }}
       >
-        {buckets.map((bucket, index) => {
-          const slot = healthBarSlotModel(bucket, kind);
+        {patterns.size > 0 && (
+          <defs>
+            {Array.from(patterns.values(), ({ id, color, hatch }) => (
+              <pattern
+                key={id}
+                id={id}
+                patternUnits="userSpaceOnUse"
+                width={hatch.spacing}
+                height={hatch.spacing}
+                patternTransform="rotate(45)"
+              >
+                <rect width={hatch.spacing} height={hatch.spacing} fill={color} />
+                <rect width={hatch.lineWidth} height={hatch.spacing} fill={hatch.stroke} />
+              </pattern>
+            ))}
+          </defs>
+        )}
+        {bars.map((slot, index) => {
           const barHeight = 16 * slot.heightFraction;
 
           return (
             <rect
-              key={bucket.index}
+              key={buckets[index].index}
               className="mini-health-bar"
               data-selected={hoveredIndex === index ? "true" : undefined}
               x={index * 4}
