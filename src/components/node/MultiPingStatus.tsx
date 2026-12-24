@@ -182,7 +182,7 @@ export const MultiPingStatus = memo(function MultiPingStatus({
   if (theme.enableThreeNetCurve) {
     return (
       <div className={clsx("multi-ping-status", `is-${density}`, className)}>
-        <PingCurves lines={lines} uuid={uuid} colors={theme} compact={density === "compact"} />
+        <PingCurves lines={lines} uuid={uuid} colors={theme} density={density} />
       </div>
     );
   }

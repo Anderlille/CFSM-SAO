@@ -18,6 +18,7 @@ import { IpStackBadges } from "./IpStackBadges";
 import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { resolveTouchBucketIndex, TOUCH_BUCKET_HOLD_MS } from "./touchBucketPick";
 import { useNodeCardModel } from "@/hooks/useNodeCardModel";
+import { PingCurves } from "./PingCurves";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useAppearance } from "@/hooks/useAppearance";
 import type { BarHatch } from "./barHatch";
@@ -515,6 +516,17 @@ export const MiniNodeCard = memo(function MiniNodeCard({
   } = model;
 
   const isLayered = themeSettings.serverCardTemplate === "layered";
+  const network = model.singlePingCurves ? (
+    <PingCurves lines={model.singlePingCurves} colors={themeSettings} density="mini" />
+  ) : (
+    <MiniHealth
+      ping={ping}
+      pingBuckets={pingBuckets}
+      hasRealHomepagePingBinding={hasRealHomepagePingBinding}
+      pingLoading={pingLoading}
+      pingError={pingError}
+    />
+  );
 
   if (isLayered) {
     return (
@@ -542,13 +554,7 @@ export const MiniNodeCard = memo(function MiniNodeCard({
         </div>
 
         <div className="server-card-layered-bottom">
-          <MiniHealth
-            ping={ping}
-            pingBuckets={pingBuckets}
-            hasRealHomepagePingBinding={hasRealHomepagePingBinding}
-            pingLoading={pingLoading}
-            pingError={pingError}
-          />
+          {network}
         </div>
       </article>
     );
@@ -573,13 +579,7 @@ export const MiniNodeCard = memo(function MiniNodeCard({
         downRate={downRate}
         trafficSummary={traffic.cycle?.summary ?? null}
       />
-      <MiniHealth
-        ping={ping}
-        pingBuckets={pingBuckets}
-        hasRealHomepagePingBinding={hasRealHomepagePingBinding}
-        pingLoading={pingLoading}
-        pingError={pingError}
-      />
+      {network}
     </article>
   );
 });

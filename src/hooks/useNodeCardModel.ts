@@ -138,6 +138,21 @@ export function useNodeCardModel(
     offlineSince,
     latencyWindowMs,
   );
+  // 单线沿用当前节点绑定或站点默认线路，取数和光柱相同，不读取多线槽位。
+  const singlePingCurves = useMemo<HomepagePingDisplayLine[] | null>(() => {
+    if (!enableThreeNetCurve || enableHomepageMultiPing || !shouldRenderPingBars) {
+      return null;
+    }
+    // 后端关闭历史窗口时，单线仍可使用本地已积累的实时样本。
+    if (!showThreeNetDetails && ping.samples.length === 0) return null;
+    return [{
+      ...ping,
+      taskId: selectedTaskId,
+      taskName: carrierTaskName(selectedTaskId, carrierNames),
+      buckets: pingBuckets,
+    }];
+  }, [carrierNames, enableHomepageMultiPing, enableThreeNetCurve, ping, pingBuckets,
+    selectedTaskId, shouldRenderPingBars, showThreeNetDetails]);
   // 与 usePingBuckets 同理:窗口按分钟前移,不依赖数据刷新才滑动。
   const bucketNow = useMinuteClock(multiPingActive);
   // 行序按这台节点实际显示的线路排：站点设置打底、访客在卡片上换过的行盖上去（PingLineSwitcher），
@@ -307,6 +322,7 @@ export function useNodeCardModel(
       ping,
       pingBuckets,
       homepagePingLines,
+      singlePingCurves,
       traffic,
       ...metaModel,
       ...pingModel, // 注：pingModel 中保留 latencyColor/lossColor 仅供光柱或图表可能消费；卡片中数值文字严格使用中性 var(--text-secondary)，严禁对文字染色
@@ -319,6 +335,7 @@ export function useNodeCardModel(
     };
   }, [
     homepagePingLines,
+    singlePingCurves,
     meta,
     metrics,
     metaModel,

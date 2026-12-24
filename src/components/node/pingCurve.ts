@@ -31,6 +31,42 @@ export function curveY(sample: CurveSample, peak: number, height: number) {
   };
 }
 
+/** Canvas 和迷你卡 SVG 共用曲线路径。缺样处断开，每格按本时段的颜色绘制。 */
+export function curvePath(
+  samples: CurveSample[], points: ReturnType<typeof curveY>[], metric: "latency" | "loss",
+  step: number, baseline: number,
+) {
+  const stops: { offset: number; color: string }[] = [];
+  let line = "";
+  let area = "";
+  let start = 0;
+  let run = "";
+  points.forEach((point, index) => {
+    const y = point[metric];
+    if (y == null) return;
+    const x = index * step;
+    const color = metric === "latency" ? samples[index].latencyColor : samples[index].lossColor;
+    // 仅在颜色转换的边界放两个色标，避免相邻档位混色。
+    const last = stops[stops.length - 1];
+    if (last?.color === color) last.offset = (index + 1) / samples.length;
+    else stops.push({ offset: index / samples.length, color }, { offset: (index + 1) / samples.length, color });
+    const previous = points[index - 1]?.[metric];
+    if (previous == null) {
+      start = x;
+      run = `M${x} ${y}H${x + step / 2}`;
+    } else {
+      // 水平切线连接相邻样本，不越过局部峰值。
+      run += `C${x} ${previous} ${x} ${y} ${x + step / 2} ${y}`;
+    }
+    if (points[index + 1]?.[metric] == null) {
+      run += `H${x + step}`;
+      line += run;
+      area += `${run}V${baseline}H${start}Z`;
+    }
+  });
+  return { line, area, stops };
+}
+
 export function drawPingCurves(
   ctx: CanvasRenderingContext2D, width: number, height: number,
   samples: CurveSample[], peak: number, neutral: string,
@@ -72,39 +108,12 @@ export function drawPingCurves(
 
   for (const metric of ["latency", "loss"] as const) {
     const baseline = metric === "latency" ? height * 0.69 : height;
+    const paths = curvePath(samples, points, metric, step, baseline);
+    if (!paths.line) continue;
     const ink = ctx.createLinearGradient(0, 0, width, 0);
-    const line = new Path2D();
-    const area = new Path2D();
-    let areaStart = 0;
-    let started = false;
-    points.forEach((point, index) => {
-      const y = point[metric];
-      if (y == null) return;
-      started = true;
-      const x = index * step;
-      const color = metric === "latency" ? samples[index].latencyColor : samples[index].lossColor;
-      // 同一边界放两个色标，整格沿用该时段的分档颜色，避免相邻档位混色。
-      ink.addColorStop(index / samples.length, color);
-      ink.addColorStop((index + 1) / samples.length, color);
-      const previous = points[index - 1]?.[metric];
-      for (const path of [line, area]) {
-        if (previous == null) {
-          path.moveTo(x, y);
-          path.lineTo(x + step / 2, y);
-        } else {
-          // 水平切线连接相邻样本，不越过局部峰值，也不跨越缺样区。
-          path.bezierCurveTo(x, previous, x, y, x + step / 2, y);
-        }
-        if (points[index + 1]?.[metric] == null) path.lineTo(x + step, y);
-      }
-      if (previous == null) areaStart = x;
-      if (points[index + 1]?.[metric] == null) {
-        area.lineTo(x + step, baseline);
-        area.lineTo(areaStart, baseline);
-        area.closePath();
-      }
-    });
-    if (!started) continue;
+    for (const { offset, color } of paths.stops) ink.addColorStop(offset, color);
+    const line = new Path2D(paths.line);
+    const area = new Path2D(paths.area);
     ctx.save();
     ctx.clip(area);
     const fade = ctx.createLinearGradient(0, metric === "latency" ? 0 : height * 0.65, 0, baseline);

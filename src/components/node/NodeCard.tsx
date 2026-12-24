@@ -19,6 +19,7 @@ import {
 import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useMetricColorsVersion } from "@/hooks/useMetricColors";
+import { PingCurves } from "./PingCurves";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { formatBytes } from "@/utils/format";
 import {
@@ -108,6 +109,24 @@ export const NodeCard = memo(function NodeCard({
   const renewalPrice = showCardPrice && Boolean(isPriceVisible) ? metaRenewalPrice : null;
   const showConnections = themeSettings.isReady && themeSettings.showConnections;
   const isLayered = themeSettings.serverCardTemplate === "layered";
+  const networkClass = clsx("card-metric-section", isLayered && "layered-multi-ping");
+  const network = homepagePingLines.length > 0 ? (
+    <MultiPingStatus uuid={uuid} lines={homepagePingLines} density="large" className={networkClass} />
+  ) : model.singlePingCurves ? (
+    <div className={clsx("multi-ping-status is-large", networkClass)}>
+      <PingCurves lines={model.singlePingCurves} colors={themeSettings} density="large" />
+    </div>
+  ) : (
+    <NodeHealthSection
+      ping={ping}
+      pingBuckets={pingBuckets}
+      redrawKey={redrawKey}
+      hasRealHomepagePingBinding={hasRealHomepagePingBinding}
+      shouldRenderPingBars={shouldRenderPingBars}
+      pingLoading={pingLoading}
+      pingError={pingError}
+    />
+  );
 
   if (isLayered) {
     return (
@@ -178,24 +197,7 @@ export const NodeCard = memo(function NodeCard({
         </div>
 
         <div className="server-card-layered-bottom">
-          {homepagePingLines.length > 0 ? (
-            <MultiPingStatus
-              uuid={uuid}
-              lines={homepagePingLines}
-              density="large"
-              className="card-metric-section layered-multi-ping"
-            />
-          ) : (
-            <NodeHealthSection
-              ping={ping}
-              pingBuckets={pingBuckets}
-              redrawKey={redrawKey}
-              hasRealHomepagePingBinding={hasRealHomepagePingBinding}
-              shouldRenderPingBars={shouldRenderPingBars}
-              pingLoading={pingLoading}
-              pingError={pingError}
-            />
-          )}
+          {network}
         </div>
       </article>
     );
@@ -256,24 +258,7 @@ export const NodeCard = memo(function NodeCard({
             </div>
           )}
 
-          {homepagePingLines.length > 0 ? (
-            <MultiPingStatus
-              uuid={uuid}
-              lines={homepagePingLines}
-              density="large"
-              className="card-metric-section"
-            />
-          ) : (
-            <NodeHealthSection
-              ping={ping}
-              pingBuckets={pingBuckets}
-              redrawKey={redrawKey}
-              hasRealHomepagePingBinding={hasRealHomepagePingBinding}
-              shouldRenderPingBars={shouldRenderPingBars}
-              pingLoading={pingLoading}
-              pingError={pingError}
-            />
-          )}
+          {network}
         </div>
 
         <NodeCardFooter

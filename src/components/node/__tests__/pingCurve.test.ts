@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeThemeSettings } from "@/utils/themeSettings";
 import { draftFromSettings, draftToThemeSettings } from "@/pages/ThemeManage/utils";
-import { curveSample, curveY } from "../pingCurve";
+import { curvePath, curveSample, curveY } from "../pingCurve";
 
 const colors = normalizeThemeSettings({
   pingLatencyThresholds: { excellent: 30, good: 60, moderate: 90, elevated: 150 },
@@ -12,6 +12,34 @@ const colors = normalizeThemeSettings({
 const bucket = { index: 0, total: 100, lost: 0, startAt: 0, endAt: 60_000, value: 0, loss: 0 };
 
 describe("三网曲线", () => {
+  it("单线保存曲线开关时保留默认线路、节点绑定和多线槽位", () => {
+    const settings = normalizeThemeSettings({
+      enableHomepageMultiPing: false, homepageDefaultPingTaskId: 2,
+      homepagePingBindings: { "3": ["node-a"] }, homepageMultiPingTaskIds: [1, 3, 4],
+    });
+    const draft = draftFromSettings(settings);
+    draft.enableThreeNetCurve = true;
+    expect(normalizeThemeSettings(draftToThemeSettings(draft))).toMatchObject({
+      enableHomepageMultiPing: false, enableThreeNetCurve: true, homepageDefaultPingTaskId: 2,
+      homepagePingBindings: { "3": ["node-a"] }, homepageMultiPingTaskIds: [1, 3, 4],
+    });
+  });
+
+  it("单线图在缺样处断开，分段颜色跟随延迟和丢包各自的阈值", () => {
+    const samples = [bucket, { ...bucket, value: 80, loss: 3 }, { ...bucket, total: 0 }, bucket]
+      .map(b => curveSample(b, colors));
+    const points = samples.map(s => curveY(s, 80, 36));
+    const latency = curvePath(samples, points, "latency", 10, 24);
+    const loss = curvePath(samples, points, "loss", 10, 36);
+    for (const paths of [latency, loss]) {
+      expect(paths.line.match(/M/g)).toHaveLength(2);
+      expect(paths.area.match(/Z/g)).toHaveLength(2);
+      expect(paths.stops.map(s => s.offset)).toEqual([0, 0.25, 0.25, 0.5, 0.75, 1]);
+    }
+    expect(latency.stops[2].color).toBe("#ffaa11");
+    expect(loss.stops[2].color).toBe("#ddaa00");
+  });
+
   it("旧设置默认保留光柱，独立保存曲线开关", () => {
     const draft = draftFromSettings(colors);
     expect(draft.enableThreeNetCurve).toBe(false);

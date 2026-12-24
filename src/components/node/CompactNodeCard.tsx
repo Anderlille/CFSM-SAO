@@ -21,6 +21,7 @@ import { Flag } from "@/components/ui/Flag";
 import { OsLogo } from "@/components/ui/OsLogo";
 import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { HOMEPAGE_PING_BUCKET_COUNT } from "@/hooks/usePingOverview";
+import { PingCurves } from "./PingCurves";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useAppearance } from "@/hooks/useAppearance";
 import { barHatchGradient } from "./barHatch";
@@ -781,6 +782,22 @@ export const CompactNodeCard = memo(function CompactNodeCard({
   // 开关关闭或节点离线时,完全跳过格式化工作。
   const uptimeLabel = showUptime && !isOffline ? formatCompactUptime(node.uptime) : "";
   const isLayered = themeSettings.serverCardTemplate === "layered";
+  const networkClass = clsx("compact-node-bottom", isLayered && "layered-multi-ping");
+  const network = homepagePingLines.length > 0 ? (
+    <MultiPingStatus uuid={uuid} lines={homepagePingLines} density="compact" className={networkClass} />
+  ) : model.singlePingCurves ? (
+    <div className={clsx("multi-ping-status is-compact", networkClass)}>
+      <PingCurves lines={model.singlePingCurves} colors={themeSettings} density="compact" />
+    </div>
+  ) : (
+    <CompactNodeHealth
+      ping={ping}
+      pingBuckets={pingBuckets}
+      hasRealHomepagePingBinding={hasRealHomepagePingBinding}
+      pingLoading={pingLoading}
+      pingError={pingError}
+    />
+  );
 
   if (isLayered) {
     return (
@@ -816,22 +833,7 @@ export const CompactNodeCard = memo(function CompactNodeCard({
         </div>
 
         <div className="server-card-layered-bottom">
-          {homepagePingLines.length > 0 ? (
-            <MultiPingStatus
-              uuid={uuid}
-              lines={homepagePingLines}
-              density="compact"
-              className="compact-node-bottom layered-multi-ping"
-            />
-          ) : (
-            <CompactNodeHealth
-              ping={ping}
-              pingBuckets={pingBuckets}
-              hasRealHomepagePingBinding={hasRealHomepagePingBinding}
-              pingLoading={pingLoading}
-              pingError={pingError}
-            />
-          )}
+          {network}
         </div>
       </article>
     );
@@ -866,22 +868,7 @@ export const CompactNodeCard = memo(function CompactNodeCard({
         uptimeLabel={uptimeLabel}
         trafficHeatSpectrum={trafficHeatSpectrum}
       />
-      {homepagePingLines.length > 0 ? (
-        <MultiPingStatus
-          uuid={uuid}
-          lines={homepagePingLines}
-          density="compact"
-          className="compact-node-bottom"
-        />
-      ) : (
-        <CompactNodeHealth
-          ping={ping}
-          pingBuckets={pingBuckets}
-          hasRealHomepagePingBinding={hasRealHomepagePingBinding}
-          pingLoading={pingLoading}
-          pingError={pingError}
-        />
-      )}
+      {network}
     </article>
   );
 });

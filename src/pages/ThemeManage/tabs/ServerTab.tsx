@@ -124,6 +124,11 @@ export function ServerTab({
   const appearance = useAppearance();
   const showThreeNetDetails = useShowThreeNetDetails();
   const isDark = appearance === "dark";
+  const defaultTask = sortedTasks.find(task => task.id === draft.homepageDefaultPingTaskId);
+  const previewLines = draft.enableHomepageMultiPing ? PREVIEW_PING_CURVES : [{
+    ...(PREVIEW_PING_CURVES[draft.homepageDefaultPingTaskId - 1] ?? PREVIEW_PING_CURVES[0]),
+    taskName: defaultTask?.name || `线路 #${draft.homepageDefaultPingTaskId}`,
+  }];
   const lossDefaults = lossDefaultsForDraft(draft);
   const { low, medium } = draft.pingLossThresholds;
   const lossRanges = {
@@ -463,17 +468,22 @@ export function ServerTab({
           <ToggleRow
             field="enableThreeNetCurve"
             title="三网曲线显示"
-            desc="多线模式下，大卡片和小卡片用曲线替代光柱。上方为延迟，下方为丢包，颜色跟随各自档位。滑动或点按可对比同一时段。"
+            desc="单线显示节点绑定的线路，未绑定时使用默认线路。多线可对比各线路。上方为延迟，下方为丢包，滑动或点按可查看时段读数。"
             checked={draft.enableThreeNetCurve}
             onPatch={patch}
           />
           {draft.enableThreeNetCurve && (
             <div className="surface-inset flex flex-col gap-3 px-4 py-4">
-              <span className="setting-subhead-title">三网曲线预览（示例数据）</span>
-              {!draft.enableHomepageMultiPing && <p className="setting-hint">当前为单线模式，切换到多线模式后首页才会显示三网曲线。</p>}
-              {!showThreeNetDetails && <p className="setting-hint">CFSM 后台未开启首页详细 Ping 和丢包数据，首页将沿用单线显示。</p>}
+              <span className="setting-subhead-title">{draft.enableHomepageMultiPing ? "三网" : "单线"}曲线预览（示例数据）</span>
+              {!showThreeNetDetails && (
+                <p className="setting-hint">
+                  CFSM 后台未开启首页详细 Ping 和丢包数据。{draft.enableHomepageMultiPing
+                    ? "多线模式将回退到单线显示。"
+                    : "单线曲线仅显示已采集到的样本。"}
+                </p>
+              )}
               <div className="w-full max-w-lg self-center">
-                <PingCurves lines={PREVIEW_PING_CURVES} colors={draft} />
+                <PingCurves lines={previewLines} colors={draft} />
               </div>
             </div>
           )}

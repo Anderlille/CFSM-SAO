@@ -1,25 +1,67 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Activity, Clock3, Unplug } from "lucide-react";
 import { useAppearance } from "@/hooks/useAppearance";
 import type { HomepagePingDisplayLine } from "@/types/cfsm";
 import { formatClockTime, trimFixed } from "@/utils/format";
 import { CanvasStrip, safeCanvasColor } from "./CanvasStrip";
 import { PingLineSwitcher } from "./PingLineSwitcher";
-import { curveSample, curveY, drawPingCurves, type CurveColors, type CurveSample } from "./pingCurve";
+import { curvePath, curveSample, curveY, drawPingCurves, type CurveColors, type CurveSample } from "./pingCurve";
 import { resolveTouchBucketIndex, TOUCH_BUCKET_HOLD_MS } from "./touchBucketPick";
 
 type CurveLine = Pick<HomepagePingDisplayLine, "taskName" | "lastValue" | "loss" | "loadState" | "buckets">;
 
-const Plot = memo(function Plot({ samples, peak, height }: {
+interface PlotProps {
   samples: CurveSample[];
   peak: number;
   height: number;
-}) {
+}
+
+const Plot = memo(function Plot({ samples, peak, height }: PlotProps) {
   const appearance = useAppearance();
   const draw = useCallback((ctx: CanvasRenderingContext2D, w: number, h: number) => {
     drawPingCurves(ctx, w, h, samples, peak, safeCanvasColor("var(--text-tertiary)"));
   }, [samples, peak]);
   return <CanvasStrip height={height} draw={draw} redrawKey={appearance} />;
+});
+
+// 迷你卡保持内联 SVG，不为每张卡额外创建画布或尺寸观察器。
+const MiniPlot = memo(function MiniPlot({ samples, peak, height }: PlotProps) {
+  const id = useId();
+  const width = 240;
+  const step = width / Math.max(1, samples.length);
+  const points = samples.map(sample => curveY(sample, peak, height));
+  return (
+    <svg aria-hidden width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+      <defs>
+        <pattern id={`${id}-gap`} width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M0 6L6 0" stroke="var(--text-tertiary)" opacity=".32" />
+        </pattern>
+        <pattern id={`${id}-offline`} width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r=".9" fill={samples.find(s => s.offline || s.loss === 100)?.lossColor} />
+        </pattern>
+      </defs>
+      {samples.map((s, i) => s.latency == null && (
+        <rect key={i} x={i * step} width={step} height={s.loss == null ? height : height * 0.65}
+          fill={`url(#${id}-${s.offline || s.loss === 100 ? "offline" : "gap"})`} />
+      ))}
+      {(["latency", "loss"] as const).map(metric => {
+        const paths = curvePath(samples, points, metric, step, metric === "latency" ? height * 0.69 : height);
+        if (!paths.line) return null;
+        const ink = `url(#${id}-${metric})`;
+        const weight = metric === "latency" ? 2 : 1.6;
+        return (
+          <g key={metric}>
+            <linearGradient id={`${id}-${metric}`} gradientUnits="userSpaceOnUse" x2={width}>
+              {paths.stops.map(({ offset, color }, i) => <stop key={i} offset={offset} stopColor={color} />)}
+            </linearGradient>
+            <path d={paths.area} fill={ink} opacity=".12" />
+            <path d={paths.line} fill="none" stroke="var(--text-tertiary)" opacity=".22" strokeWidth={weight + 1.2} />
+            <path d={paths.line} fill="none" stroke={ink} strokeWidth={weight} />
+          </g>
+        );
+      })}
+    </svg>
+  );
 });
 
 function readings(line: CurveLine, sample?: CurveSample) {
@@ -35,15 +77,16 @@ function readings(line: CurveLine, sample?: CurveSample) {
   };
 }
 
-export function PingCurves({ uuid, lines, colors, compact = false }: {
+export function PingCurves({ uuid, lines, colors, density = "large" }: {
   uuid?: string;
   lines: CurveLine[];
   colors: CurveColors;
-  compact?: boolean;
+  density?: "large" | "compact" | "mini" | "list";
 }) {
   const [index, setIndex] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const height = compact ? 36 : 44;
+  const height = density === "large" ? 44 : density === "list" ? 30 : 36;
+  const CurvePlot = density === "mini" ? MiniPlot : Plot;
   const timeline = lines[0]?.buckets ?? [];
   const count = timeline.length;
   const active = index != null && index < count ? index : null;
@@ -75,9 +118,10 @@ export function PingCurves({ uuid, lines, colors, compact = false }: {
     select(resolveTouchBucketIndex(event.clientX, event.currentTarget.getBoundingClientRect(), count));
 
   return (
-    <div className="ping-curves" role="group" aria-label="三网延迟与丢包曲线">
+    <div className="ping-curves" data-density={density} role="group"
+      aria-label={lines.length === 1 ? "单线延迟与丢包曲线" : "三网延迟与丢包曲线"}>
       <div className="ping-curve-header tabular" data-active={active != null}>
-        <Clock3 size={12} />{period}
+        <Clock3 size={12} />{density === "list" && active == null ? lines[0]?.taskName : period}
         <span><Activity size={12} />{active == null ? "最新延迟" : "时段延迟"}</span>
         <span><Unplug size={11} />{active == null ? "平均丢包" : "时段丢包"}</span>
       </div>
@@ -118,6 +162,7 @@ export function PingCurves({ uuid, lines, colors, compact = false }: {
                 release();
               }}
               onClick={event => {
+                event.preventDefault();
                 event.stopPropagation();
                 if (event.detail) inspect(event);
                 release();
@@ -130,6 +175,8 @@ export function PingCurves({ uuid, lines, colors, compact = false }: {
               onKeyDown={event => {
                 const current = active ?? count - 1;
                 switch (event.key) {
+                  case "Enter":
+                  case " ": select(current); release(); break;
                   case "Home": select(0); break;
                   case "End": select(count - 1); break;
                   case "ArrowLeft": select(Math.max(0, current - 1)); break;
@@ -141,7 +188,7 @@ export function PingCurves({ uuid, lines, colors, compact = false }: {
                 event.stopPropagation();
               }}
             >
-              <Plot samples={samples} peak={peak} height={height} />
+              <CurvePlot samples={samples} peak={peak} height={height} />
               {active != null && sample && point && (
                 <span className="ping-curve-guide" style={{ left: `${(active + 0.5) * 100 / count}%` }}>
                   {point.latency != null && <i style={{ top: point.latency, background: sample.latencyColor }} />}

@@ -12,6 +12,7 @@ import { formatBytes } from "@/utils/format";
 import { speedRateTextColor, trafficUsageTextColor } from "@/utils/metricTone";
 import { CanvasStrip, fillRoundedRect, safeCanvasColor } from "./CanvasStrip";
 import { LatencyBars } from "./LatencyBars";
+import { PingCurves } from "./PingCurves";
 import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { formatOsLabel, joinTagTitle, nodeDetailLinkLabels } from "./nodeCardShared";
 import { formatHealthBucketTooltip } from "./pingBucketText";
@@ -395,14 +396,18 @@ const NodeRow = memo(function NodeRow({ uuid }: { uuid: string }) {
       </div>
 
       <div className="node-list-cell col-net">
-        <ListLatency
-          latency={ping.lastValue}
-          loadState={ping.loadState}
-          hasRealHomepagePingBinding={hasRealHomepagePingBinding}
-          pingIsAssigned={ping.isAssigned}
-          buckets={pingBuckets}
-          redrawKey={redrawKey}
-        />
+        {model.singlePingCurves ? (
+          <PingCurves lines={model.singlePingCurves} colors={themeSettings} density="list" />
+        ) : (
+          <ListLatency
+            latency={ping.lastValue}
+            loadState={ping.loadState}
+            hasRealHomepagePingBinding={hasRealHomepagePingBinding}
+            pingIsAssigned={ping.isAssigned}
+            buckets={pingBuckets}
+            redrawKey={redrawKey}
+          />
+        )}
       </div>
 
       <div className="node-list-cell col-life node-list-stack">
@@ -420,7 +425,8 @@ export function NodeListView({ uuids }: { uuids: string[] }) {
   return (
     <div className={clsx("node-list-container", isLayered && "is-layered")}>
       <div className={clsx("node-list-scroll", isLayered && "is-layered")}>
-        <div className={clsx("node-list", isLayered && "is-layered")}>
+        <div className={clsx("node-list", isLayered && "is-layered",
+          themeSettings.enableThreeNetCurve && !themeSettings.enableHomepageMultiPing && "has-ping-curve")}>
           <div className="node-list-row node-list-head" aria-hidden>
             <div className="node-list-cell node-list-node">节点</div>
             <div className="node-list-cell col-os">系统</div>
