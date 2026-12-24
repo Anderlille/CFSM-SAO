@@ -138,21 +138,17 @@ export function useNodeCardModel(
     offlineSince,
     latencyWindowMs,
   );
-  // 单线沿用当前节点绑定或站点默认线路，取数和光柱相同，不读取多线槽位。
+  // 按卡片实际模式选图。迷你卡、列表和多线不可用时都走单线，
+  // 等待首个样本期间也保留曲线布局，避免退回光柱。
   const singlePingCurves = useMemo<HomepagePingDisplayLine[] | null>(() => {
-    if (!enableThreeNetCurve || enableHomepageMultiPing || !shouldRenderPingBars) {
-      return null;
-    }
-    // 后端关闭历史窗口时，单线仍可使用本地已积累的实时样本。
-    if (!showThreeNetDetails && ping.samples.length === 0) return null;
+    if (!enableThreeNetCurve || multiPingActive) return null;
     return [{
       ...ping,
       taskId: selectedTaskId,
       taskName: carrierTaskName(selectedTaskId, carrierNames),
       buckets: pingBuckets,
     }];
-  }, [carrierNames, enableHomepageMultiPing, enableThreeNetCurve, ping, pingBuckets,
-    selectedTaskId, shouldRenderPingBars, showThreeNetDetails]);
+  }, [carrierNames, enableThreeNetCurve, multiPingActive, ping, pingBuckets, selectedTaskId]);
   // 与 usePingBuckets 同理:窗口按分钟前移,不依赖数据刷新才滑动。
   const bucketNow = useMinuteClock(multiPingActive);
   // 行序按这台节点实际显示的线路排：站点设置打底、访客在卡片上换过的行盖上去（PingLineSwitcher），

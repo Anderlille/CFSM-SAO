@@ -426,7 +426,7 @@ export function NodeListView({ uuids }: { uuids: string[] }) {
     <div className={clsx("node-list-container", isLayered && "is-layered")}>
       <div className={clsx("node-list-scroll", isLayered && "is-layered")}>
         <div className={clsx("node-list", isLayered && "is-layered",
-          themeSettings.enableThreeNetCurve && !themeSettings.enableHomepageMultiPing && "has-ping-curve")}>
+          themeSettings.enableThreeNetCurve && "has-ping-curve")}>
           <div className="node-list-row node-list-head" aria-hidden>
             <div className="node-list-cell node-list-node">节点</div>
             <div className="node-list-cell col-os">系统</div>
