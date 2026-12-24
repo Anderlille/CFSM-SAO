@@ -26,6 +26,7 @@ import {
   type StatusBarPreset,
 } from "@/utils/themeSettings";
 import { applyMetricColors } from "@/hooks/useMetricColors";
+import { useLocalThemeSettings } from "@/hooks/useThemeSettings";
 import {
   calculateCostPremiumAmount,
   calculateCostPremiumBasisAt,
@@ -67,11 +68,12 @@ export function useThemeManageDraft({
   sortedTasks: PingTask[];
 }) {
   const [searchParams] = useSearchParams();
+  const localSettings = useLocalThemeSettings();
 
   const sourceThemeSettings = useMemo(() => {
     const raw = {
       ...(config?.theme_settings ?? {}),
-      ...getLocalThemeSettings(),
+      ...localSettings,
     };
     const norm = normalizeThemeSettings(raw);
     const paletteParam = searchParams.get("palette");
@@ -87,7 +89,7 @@ export function useThemeManageDraft({
       norm.overviewMicroVisualMode = microVisualParam;
     }
     return norm;
-  }, [config?.theme_settings, searchParams]);
+  }, [config?.theme_settings, localSettings, searchParams]);
 
   const sourceSignature = useMemo(
     () => JSON.stringify(pickManagedThemeSettings(sourceThemeSettings)),
@@ -254,7 +256,6 @@ export function useThemeManageDraft({
         trafficSpectrumColors: { ...preset.colors },
         pingLatencyColors: { ...preset.latencyColors },
         pingLossColors: { ...preset.lossColors },
-        enablePingLossHatch: preset.enablePingLossHatch ?? false,
         metricColors: nextMetricColors,
       };
     });

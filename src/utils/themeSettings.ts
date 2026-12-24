@@ -225,6 +225,7 @@ export const STATUS_BAR_PRESETS: readonly StatusBarPreset[] = [
     },
     lossColors: {
       zero: "#10b981",
+      loss: "#ef4444",
       low: "#eab308",
       medium: "#f97316",
       high: "#ef4444",
@@ -257,6 +258,7 @@ export const STATUS_BAR_PRESETS: readonly StatusBarPreset[] = [
     },
     lossColors: {
       zero: "#7c3aed",
+      loss: "#f58d39",
       low: "#f58d39",
       medium: "#ea4f2e",
       high: "#e52c2c",
@@ -289,6 +291,7 @@ export const STATUS_BAR_PRESETS: readonly StatusBarPreset[] = [
     },
     lossColors: {
       zero: "#ff7700",
+      loss: "#facc15",
       low: "#eab308",
       medium: "#c2410c",
       high: "#dc2626",
@@ -937,37 +940,20 @@ export function normalizePingLossThresholds(val: unknown): PingLossThresholds {
   return { low, medium };
 }
 
+// 卡片配色可独立于全站配色切换。按完整三档识别预设，不能只看共用的低档黄色。
+export function matchingLossPreset({ low, medium, high }: Pick<PingLossColors, "low" | "medium" | "high">) {
+  return STATUS_BAR_PRESETS.find(({ lossColors: colors }) =>
+    colors.low === low && colors.medium === medium && colors.high === high
+  )?.lossColors;
+}
+
 export function normalizePingLossColors(
   raw: unknown,
   fallbackThemeOrDefaults?: MatrixColorTheme | PingLossColors,
 ): PingLossColors {
-  const fallbackTheme = typeof fallbackThemeOrDefaults === "string" ? fallbackThemeOrDefaults : undefined;
-  const isEva = fallbackTheme === "eva";
-  const isDivergence = fallbackTheme === "divergence";
-  const defaults: PingLossColors = isEva
-    ? {
-        zero: "#7c3aed",
-        low: "#f58d39",
-        medium: "#ea4f2e",
-        high: "#e52c2c"
-      }
-    : isDivergence
-      ? {
-          zero: "#ff7700",
-          low: "#eab308",
-          medium: "#c2410c",
-          high: "#dc2626",
-        }
-      : fallbackTheme === "default"
-        ? {
-            zero: "#10b981",
-            low: "#eab308",
-            medium: "#f97316",
-            high: "#ef4444",
-          }
-        : (typeof fallbackThemeOrDefaults === "object" && fallbackThemeOrDefaults !== null
-            ? fallbackThemeOrDefaults
-            : DEFAULT_PING_LOSS_COLORS);
+  const defaults = typeof fallbackThemeOrDefaults === "string"
+    ? STATUS_BAR_PRESETS.find(preset => preset.id === fallbackThemeOrDefaults)?.lossColors ?? DEFAULT_PING_LOSS_COLORS
+    : fallbackThemeOrDefaults ?? DEFAULT_PING_LOSS_COLORS;
 
   if (!raw || typeof raw !== "object") return defaults;
   const candidate = raw as Record<string, unknown>;
@@ -987,6 +973,10 @@ export function normalizePingLossColors(
     loss = defaults.loss ?? defaults.high ?? "#ef4444";
   }
 
+  // 旧版省略了 loss，保存时又用 low 补齐。只修复已知预设，保留自定义配色。
+  if (!isValidHexColor(candidate.loss) || loss === low) {
+    loss = matchingLossPreset({ low, medium, high })?.loss ?? loss;
+  }
   return {
     zero,
     loss,

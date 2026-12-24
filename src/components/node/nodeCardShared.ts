@@ -175,7 +175,9 @@ export function healthBarSlotModel(
     return {
       active: true,
       heightFraction: HEALTH_LOSS_BAR_HEIGHT,
-      ...(kind === "loss" ? lossBarPaint(color, !!options?.enablePingLossHatch, !!options?.isDark) : { color }),
+      ...(kind === "loss"
+        ? lossBarPaint(color, !!options?.enablePingLossHatch, !!options?.isDark, options?.lossColors)
+        : { color }),
       alpha: 0.94,
     };
   }
@@ -204,7 +206,9 @@ export function healthBarSlotModel(
     return {
       active: true,
       heightFraction: HEALTH_LOSS_BAR_HEIGHT,
-      ...(loss > 0 ? lossBarPaint(color, !!options?.enablePingLossHatch, !!options?.isDark) : { color }),
+      ...(loss > 0
+        ? lossBarPaint(color, !!options?.enablePingLossHatch, !!options?.isDark, options?.lossColors)
+        : { color }),
       alpha: 0.94,
     };
   }

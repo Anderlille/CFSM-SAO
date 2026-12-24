@@ -1071,11 +1071,12 @@ export function ServerTab({
                   丢包使用斜纹填充
                 </span>
                 <span className="text-[12px] text-(--text-tertiary)">
-                  丢包时以斜纹填充代替纯色实心，适合纯色主题保持视觉协调。关闭后显示为纯色实心。
+                  开启后使用当前配色方案的斜纹，关闭后按丢包率分档显示纯色。切换配色方案会保留此开关。
                 </span>
               </div>
               <input
                 type="checkbox"
+                aria-label="丢包使用斜纹填充"
                 checked={draft.enablePingLossHatch}
                 onChange={(e) => patch("enablePingLossHatch", e.target.checked)}
                 className="theme-manage-checkbox shrink-0"

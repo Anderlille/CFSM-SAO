@@ -89,17 +89,22 @@ export function QualityBars({
         if (!slot.hatch) return;
 
         // fillRoundedRect 留下的圆角路径正好用于裁剪斜纹。
-        const { stroke, lineWidth, spacing } = slot.hatch;
+        const { stroke, accent, lineWidth, spacing } = slot.hatch;
         ctx.save();
         ctx.clip();
         ctx.strokeStyle = stroke;
         ctx.lineWidth = lineWidth;
         ctx.beginPath();
-        for (let offset = -barHeight; offset <= barWidth; offset += spacing * Math.SQRT2) {
-          ctx.moveTo(x + offset, height);
+        for (let offset = -barHeight; offset <= barWidth + barHeight; offset += spacing * Math.SQRT2) {
+          ctx.moveTo(x + offset, y + barHeight);
           ctx.lineTo(x + offset + barHeight, y);
         }
         ctx.stroke();
+        if (accent) {
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
         ctx.restore();
       });
 
