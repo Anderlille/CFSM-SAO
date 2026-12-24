@@ -23,7 +23,7 @@ import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { HOMEPAGE_PING_BUCKET_COUNT } from "@/hooks/usePingOverview";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useAppearance } from "@/hooks/useAppearance";
-import { lossHatchGradient } from "./lossBarPaint";
+import { barHatchGradient } from "./barHatch";
 import { formatBytes } from "@/utils/format";
 import { buildTrafficHeatSpectrum, speedRateColorFromBytes, speedRateTextColor } from "@/utils/metricTone";
 import { supportsFineHover } from "@/utils/mediaQuery";
@@ -299,6 +299,7 @@ export function CompactHealthBars({
         const slot = healthBarSlotModel(bucket, kind, {
           latencyThresholds: themeSettings.pingLatencyThresholds,
           latencyColors: themeSettings.pingLatencyColors,
+          enablePingLatencyHatch: themeSettings.enablePingLatencyHatch,
           lossThresholds: themeSettings.pingLossThresholds,
           lossColors: themeSettings.pingLossColors,
           enablePingLossHatch: themeSettings.enablePingLossHatch,
@@ -307,7 +308,7 @@ export function CompactHealthBars({
         const style = {
           "--compact-health-height": `${slot.heightFraction * 100}%`,
           "--compact-health-color": slot.hatch?.background ?? slot.color,
-          backgroundImage: slot.hatch && lossHatchGradient(slot.hatch),
+          backgroundImage: slot.hatch && barHatchGradient(slot.hatch),
           opacity: slot.alpha,
         } as CSSProperties;
 

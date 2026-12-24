@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { useAppearance } from "@/hooks/useAppearance";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { CanvasStrip, fillRoundedRect, safeCanvasColor } from "./CanvasStrip";
 import {
@@ -20,6 +21,7 @@ interface LatencyBarsProps {
   onHoverIndex?: (index: number | null) => void;
   latencyThresholds?: PingLatencyThresholds;
   latencyColors?: PingLatencyColors;
+  enablePingLatencyHatch?: boolean;
 }
 
 export function LatencyBars({
@@ -29,8 +31,11 @@ export function LatencyBars({
   onHoverIndex,
   latencyThresholds,
   latencyColors,
+  enablePingLatencyHatch,
 }: LatencyBarsProps) {
   const themeSettings = useThemeSettings();
+  const isDark = useAppearance() === "dark";
+  const effectiveHatch = enablePingLatencyHatch ?? themeSettings.enablePingLatencyHatch;
   const effectiveThresholds = latencyThresholds ?? themeSettings.pingLatencyThresholds;
   const effectiveColors = latencyColors ?? themeSettings.pingLatencyColors;
 
@@ -42,11 +47,13 @@ export function LatencyBars({
         const slot = healthBarSlotModel(bucket, "latency", {
           latencyThresholds: effectiveThresholds,
           latencyColors: effectiveColors,
+          enablePingLatencyHatch: effectiveHatch,
+          isDark,
         });
-        return { ...slot, tone: safeCanvasColor(slot.color) };
+        return { ...slot, tone: safeCanvasColor(slot.hatch?.background ?? slot.color) };
       });
     },
-    [buckets, redrawKey, effectiveThresholds, effectiveColors],
+    [buckets, redrawKey, effectiveThresholds, effectiveColors, effectiveHatch, isDark],
   );
 
   const getHoverIndex = useCallback(
@@ -58,7 +65,7 @@ export function LatencyBars({
     (ctx: CanvasRenderingContext2D, width: number, height: number, interaction: { hoverIndex: number | null; hoverProgress: number }) => {
       const { gap, barWidth } = getBarGeometry(width, bars.length);
 
-      bars.forEach(({ heightFraction, alpha, tone }, index) => {
+      bars.forEach(({ heightFraction, alpha, tone, hatch }, index) => {
         const visual = healthBarInteractionModel(
           { active: true, heightFraction, color: tone, alpha },
           interaction.hoverIndex === index,
@@ -70,7 +77,7 @@ export function LatencyBars({
 
         ctx.globalAlpha = visual.alpha;
         ctx.fillStyle = tone;
-        fillRoundedRect(ctx, x, y, barWidth, barHeight, 2);
+        fillRoundedRect(ctx, x, y, barWidth, barHeight, 2, hatch);
       });
 
       ctx.globalAlpha = 1;

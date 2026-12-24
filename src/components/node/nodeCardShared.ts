@@ -113,7 +113,7 @@ export function getBarGeometry(width: number, count: number): { gap: number; bar
 // 延迟与丢包都使用固定高度，严重度只由绝对值颜色表达，便于跨节点比较。
 export interface HealthBarSlotModel {
   active: boolean;
-  hatch?: LossHatch;
+  hatch?: BarHatch;
   /** 柱高占比(0-1)。 */
   heightFraction: number;
   /** CSS 颜色;canvas 侧需再经 safeCanvasColor 解析。 */
@@ -148,11 +148,13 @@ import type {
   PingLossThresholds,
 } from "@/types/cfsm";
 import { resolveCustomLatencyColor, resolveCustomLossColor } from "@/utils/metricTone";
-import { lossBarPaint, type LossHatch } from "./lossBarPaint";
+import { lossBarPaint } from "./lossBarPaint";
+import { latencyHatch, type BarHatch } from "./barHatch";
 
 export interface HealthBarOptions {
   latencyThresholds?: PingLatencyThresholds;
   latencyColors?: PingLatencyColors;
+  enablePingLatencyHatch?: boolean;
   lossThresholds?: PingLossThresholds;
   lossColors?: PingLossColors;
   enablePingLossHatch?: boolean;
@@ -184,10 +186,14 @@ export function healthBarSlotModel(
   if (kind === "latency") {
     const value = bucket.value;
     if (value != null && Number.isFinite(value) && value >= 0) {
+      const color = options?.latencyThresholds || options?.latencyColors
+        ? resolveCustomLatencyColor(value, options.latencyThresholds, options.latencyColors)
+        : latencyHeatColor(value);
       return {
         active: true,
         heightFraction: HEALTH_LOSS_BAR_HEIGHT,
-        color: options?.latencyThresholds || options?.latencyColors ? resolveCustomLatencyColor(value, options?.latencyThresholds, options?.latencyColors) : latencyHeatColor(value),
+        color,
+        ...(options?.enablePingLatencyHatch && { hatch: latencyHatch(color, !!options.isDark) }),
         alpha: 0.94,
       };
     }

@@ -16,10 +16,11 @@ const buckets = [0, 1, 5, 25, null, null].map((loss, index) => ({
   startAt: null, endAt: null, offline: index === 5,
 }));
 
-function renderBars(enabled: boolean, kind: "latency" | "loss" = "loss") {
+function renderBars(enabled: boolean, kind: "latency" | "loss" = "loss", latencyHatch = false) {
   vi.mocked(useThemeSettings).mockReturnValue({
     ...normalizeThemeSettings({
       enablePingLossHatch: enabled,
+      enablePingLatencyHatch: latencyHatch,
       pingLossColors: {
         zero: "#00aa00", loss: "#abcdef", low: "#eab308", medium: "#ea4f2e", high: "#e52c2c",
       },
@@ -155,7 +156,7 @@ describe("loss bar fill", () => {
     })).toEqual(["#eab308", "#ea4f2e", "#e52c2c"]);
   });
 
-  it("preserves the three loss colors when disabled and never stripes latency", () => {
+  it("preserves the three loss colors when disabled and keeps the loss switch independent of latency", () => {
     const { mini, compact } = renderBars(false);
     expect(mini.slice(1, 4).map(bar => bar.getAttribute("fill")))
       .toEqual(["#eab308", "#ea4f2e", "#e52c2c"]);
@@ -163,5 +164,46 @@ describe("loss bar fill", () => {
     const { root } = renderBars(true, "latency");
     expect(root.querySelector("pattern")).toBeNull();
     expect(root.innerHTML).not.toContain("repeating-linear-gradient");
+  });
+});
+
+describe("latency bar fill", () => {
+  it("defaults to solid even for themes with hatched loss bars", () => {
+    expect(normalizeThemeSettings({ enablePingLossHatch: true }).enablePingLatencyHatch).toBe(false);
+  });
+
+  it.each([true, false])("saves latency hatch=%s independently of loss", enabled => {
+    const draft = draftFromSettings(normalizeThemeSettings({ enablePingLossHatch: !enabled }));
+    draft.enablePingLatencyHatch = enabled;
+    expect(normalizeThemeSettings(draftToThemeSettings(draft))).toMatchObject({
+      enablePingLatencyHatch: enabled, enablePingLossHatch: !enabled,
+    });
+  });
+
+  it.each([true, false])("keeps the five latency tiers including 0 ms in dark mode=%s", isDark => {
+    const options = {
+      latencyColors: { excellent: "#0a0", good: "#ccff11", moderate: "#299ae2", elevated: "#222", critical: "#e42" },
+      latencyThresholds: { excellent: 20, good: 40, moderate: 60, elevated: 80 },
+      enablePingLatencyHatch: true, isDark,
+    };
+    const slots = [0, 20, 21, 40, 41, 60, 61, 80, 81].map(value =>
+      healthBarSlotModel({ ...buckets[0], value }, "latency", options));
+    expect(slots.map(slot => slot.color)).toEqual([
+      "#0a0", "#0a0", "#ccff11", "#ccff11", "#299ae2", "#299ae2", "#222", "#222", "#e42",
+    ]);
+    expect(slots.every(slot => slot.hatch?.lineWidth === 1.1)).toBe(true);
+    expect(new Set(slots.map(slot => slot.hatch?.background)).size).toBe(5);
+    for (const value of [null, -1, NaN, Infinity]) {
+      expect(healthBarSlotModel({ ...buckets[0], value }, "latency", options).hatch).toBeUndefined();
+    }
+    expect(healthBarSlotModel(buckets[5], "latency", options).hatch).toBeUndefined();
+  });
+
+  it("stripes compact and mini latency samples independently of the loss switch", () => {
+    const { compact, mini } = renderBars(false, "latency", true);
+    const expected = [true, true, true, true, true, false];
+    expect(compact.map(bar => bar.getAttribute("style")?.includes("repeating-linear-gradient"))).toEqual(expected);
+    expect(mini.map(bar => bar.getAttribute("fill")?.startsWith("url("))).toEqual(expected);
+    expect(renderBars(false, "loss", true).root.innerHTML).not.toContain("pattern");
   });
 });

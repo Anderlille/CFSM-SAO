@@ -20,7 +20,7 @@ import { resolveTouchBucketIndex, TOUCH_BUCKET_HOLD_MS } from "./touchBucketPick
 import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useAppearance } from "@/hooks/useAppearance";
-import type { LossHatch } from "./lossBarPaint";
+import type { BarHatch } from "./barHatch";
 import { HOMEPAGE_PING_BUCKET_COUNT } from "@/hooks/usePingOverview";
 import { speedRateTextColor } from "@/utils/metricTone";
 import { supportsFineHover } from "@/utils/mediaQuery";
@@ -282,20 +282,25 @@ export function MiniHealthBars({
   const theme = useThemeSettings();
   const isDark = useAppearance() === "dark";
   const patternPrefix = useId();
-  const patterns = new Map<string, { id: string; hatch: LossHatch }>();
-  const lossOptions = {
+  const patterns = new Map<string, { id: string; hatch: BarHatch }>();
+  const options = kind === "latency" ? {
+    latencyThresholds: theme.pingLatencyThresholds,
+    latencyColors: theme.pingLatencyColors,
+    enablePingLatencyHatch: theme.enablePingLatencyHatch,
+    isDark,
+  } : {
     lossThresholds: theme.pingLossThresholds,
     lossColors: theme.pingLossColors,
     enablePingLossHatch: theme.enablePingLossHatch,
     isDark,
   };
   const bars = buckets.map((bucket) => {
-    const slot = healthBarSlotModel(bucket, kind, kind === "loss" ? lossOptions : undefined);
+    const slot = healthBarSlotModel(bucket, kind, options);
     if (!slot.hatch) return slot;
     // 每张卡内同色柱共用图案，避免多张卡之间的 SVG 引用串色。
     const key = `${slot.color}:${slot.hatch.stroke}`;
     const pattern = patterns.get(key) ?? {
-      id: `${patternPrefix}-loss-${patterns.size}`,
+      id: `${patternPrefix}-${kind}-${patterns.size}`,
       hatch: slot.hatch,
     };
     patterns.set(key, pattern);

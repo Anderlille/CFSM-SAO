@@ -196,6 +196,7 @@ export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
     fakePingForUnbound: settings.fakePingForUnbound,
     pingLatencyThresholds: normalizePingLatencyThresholds(settings.pingLatencyThresholds),
     pingLatencyColors: normalizePingLatencyColors(settings.pingLatencyColors),
+    enablePingLatencyHatch: settings.enablePingLatencyHatch,
     pingLossThresholds: normalizePingLossThresholds(settings.pingLossThresholds),
     pingLossColors: normalizePingLossColors(settings.pingLossColors),
     enablePingLossHatch: settings.enablePingLossHatch,

@@ -1,4 +1,5 @@
 import { lossBarPaint } from "@/components/node/lossBarPaint";
+import { barSwatchStyle, latencyHatch } from "@/components/node/barHatch";
 import { useAppearance } from "@/hooks/useAppearance";
 import {
   Activity,
@@ -945,14 +946,34 @@ export function ServerTab({
                   buckets={PREVIEW_LATENCY_BUCKETS}
                   latencyThresholds={draft.pingLatencyThresholds}
                   latencyColors={draft.pingLatencyColors}
+                  enablePingLatencyHatch={draft.enablePingLatencyHatch}
                   height={18}
                 />
               </div>
             </div>
 
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-(--hairline) bg-(--bg-card) p-3.5">
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[13px] font-semibold text-(--text-primary)">
+                  延迟使用斜纹填充
+                </span>
+                <span className="text-[12px] text-(--text-tertiary)">
+                  五档延迟分别使用各自颜色的斜纹，离线和无样本时保持纯色。
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                aria-label="延迟使用斜纹填充"
+                checked={draft.enablePingLatencyHatch}
+                onChange={(e) => patch("enablePingLatencyHatch", e.target.checked)}
+                className="theme-manage-checkbox shrink-0"
+              />
+            </label>
+
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {LATENCY_TIER_CONFIG.map(({ key, label, hint, defaultColor }) => {
                 const currentColor = draft.pingLatencyColors[key];
+                const hatch = draft.enablePingLatencyHatch ? latencyHatch(currentColor, isDark) : undefined;
                 const isThresholdEditable = key !== "critical";
                 const thresholdVal = isThresholdEditable
                   ? draft.pingLatencyThresholds[key]
@@ -970,11 +991,12 @@ export function ServerTab({
                       <div className="flex items-center gap-1.5">
                         <label
                           className="metric-color-swatch"
-                          style={{ background: currentColor }}
+                          style={barSwatchStyle(currentColor, hatch)}
                           title="点击调整颜色"
                         >
                           <input
                             type="color"
+                            aria-label={`${label}延迟颜色`}
                             value={currentColor}
                             onChange={(e) => patchPingLatencyColor(key, e.target.value)}
                           />
@@ -1097,12 +1119,7 @@ export function ServerTab({
                 const paint = key === "zero"
                   ? { color: currentColor }
                   : lossBarPaint(currentColor, draft.enablePingLossHatch, isDark, draft.pingLossColors);
-                const swatchStyle = {
-                  backgroundColor: paint.hatch?.background ?? paint.color,
-                  // 官方取色块用较疏的单层斜纹，光柱预览仍使用实际绘制参数。
-                  backgroundImage: paint.hatch &&
-                    `repeating-linear-gradient(45deg, ${paint.hatch.stroke} 0 2px, transparent 2px 4.5px)`,
-                };
+                const swatchStyle = barSwatchStyle(paint.color, paint.hatch);
 
                 return (
                   <div

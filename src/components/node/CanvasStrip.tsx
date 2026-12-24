@@ -1,3 +1,4 @@
+import type { BarHatch } from "./barHatch";
 import {
   useEffect,
   useLayoutEffect,
@@ -333,6 +334,7 @@ export function fillRoundedRect(
   width: number,
   height: number,
   radius: number,
+  hatch?: BarHatch,
 ) {
   const safeRadius = Math.max(0, Math.min(radius, width / 2, height / 2));
   ctx.beginPath();
@@ -347,6 +349,24 @@ export function fillRoundedRect(
   ctx.quadraticCurveTo(x, y, x + safeRadius, y);
   ctx.closePath();
   ctx.fill();
+  if (!hatch) return;
+
+  // fillRoundedRect 留下的圆角路径正好用于裁剪斜纹。
+  const { stroke, accent, lineWidth, spacing } = hatch;
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  for (let offset = -height; offset <= width + height; offset += spacing * Math.SQRT2) {
+    ctx.moveTo(x + offset, y + height);
+    ctx.lineTo(x + offset + height, y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+  ctx.restore();
 }
 
 // 拖到不同缩放比的显示器时 DPR 会在 CSS 宽度不变的情况下变化,位图必须按新 DPR 重建,

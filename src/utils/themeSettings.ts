@@ -484,6 +484,7 @@ export interface ResolvedThemeSettings {
   fakePingForUnbound: boolean;
   pingLatencyThresholds: PingLatencyThresholds;
   pingLatencyColors: PingLatencyColors;
+  enablePingLatencyHatch: boolean;
   pingLossThresholds: PingLossThresholds;
   pingLossColors: PingLossColors;
   enablePingLossHatch: boolean;
@@ -562,6 +563,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   fakePingForUnbound: false,
   pingLatencyThresholds: DEFAULT_PING_LATENCY_THRESHOLDS,
   pingLatencyColors: DEFAULT_PING_LATENCY_COLORS,
+  enablePingLatencyHatch: false,
   pingLossThresholds: DEFAULT_PING_LOSS_THRESHOLDS,
   pingLossColors: DEFAULT_PING_LOSS_COLORS,
   enablePingLossHatch: true,
@@ -1110,6 +1112,7 @@ export function normalizeThemeSettings(
     fakePingForUnbound: settings?.fakePingForUnbound === true,
     pingLatencyThresholds: normalizePingLatencyThresholds(settings?.pingLatencyThresholds),
     pingLatencyColors: normalizePingLatencyColors(settings?.pingLatencyColors),
+    enablePingLatencyHatch: settings?.enablePingLatencyHatch === true,
     pingLossThresholds: normalizePingLossThresholds(settings?.pingLossThresholds),
     pingLossColors,
     enablePingLossHatch,

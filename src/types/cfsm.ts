@@ -614,6 +614,7 @@ export interface ThemeSettings {
     fakePingForUnbound?: boolean;
   pingLatencyThresholds?: Partial<PingLatencyThresholds>;
   pingLatencyColors?: Partial<PingLatencyColors>;
+  enablePingLatencyHatch?: boolean;
   pingLossThresholds?: Partial<PingLossThresholds>;
   pingLossColors?: Partial<PingLossColors>;
   enablePingLossHatch?: boolean;

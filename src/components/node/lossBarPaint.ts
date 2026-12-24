@@ -1,20 +1,6 @@
 import type { PingLossColors } from "@/types/cfsm";
 import { lossStylePreset } from "@/utils/themeSettings";
-
-export interface LossHatch {
-  /** 仅供斜纹绘制使用，不替换已选定的丢包档位色。 */
-  background: string;
-  stroke: string;
-  accent: string;
-  lineWidth: number;
-  /** 垂直于斜纹方向的间距。 */
-  spacing: number;
-}
-
-/** 官方光柱以水平步长绘制 45° 斜纹，CSS 和 SVG 需要法向间距。 */
-function officialHatch(background: string, stroke: string, accent: string, lineWidth: number, step: number) {
-  return { background, stroke, accent, lineWidth, spacing: step / Math.SQRT2 };
-}
+import { officialHatch, type BarHatch } from "./barHatch";
 
 // 官方红、橙斜纹的底色与线色。二开新增的黄、橙红等档位各自使用同色系的明暗色。
 type Tint = { light: [string, string]; dark: [string, string] };
@@ -36,7 +22,7 @@ export function lossBarPaint(
   hatched: boolean,
   dark: boolean,
   colors?: PingLossColors,
-): { color: string; hatch?: LossHatch } {
+): { color: string; hatch?: BarHatch } {
   const hex = color.trim().toLowerCase().replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3");
   const single = !colors || (colors.low === colors.medium && colors.medium === colors.high);
   const matcha = single && (hex === "#dce5da" || hex === "#1c251b");
@@ -80,12 +66,4 @@ export function lossBarPaint(
     dark ? "rgba(255, 255, 255, 0.2)" : "rgba(0, 0, 0, 0.15)",
     1, 3.2,
   ) };
-}
-
-export function lossHatchGradient({ stroke, accent, lineWidth, spacing }: LossHatch) {
-  const start = (lineWidth - 0.5) / 2;
-  return [
-    `repeating-linear-gradient(135deg, transparent 0 ${start}px, ${accent} ${start}px ${start + 0.5}px, transparent ${start + 0.5}px ${spacing}px)`,
-    `repeating-linear-gradient(135deg, ${stroke} 0 ${lineWidth}px, transparent ${lineWidth}px ${spacing}px)`,
-  ].join(", ");
 }
