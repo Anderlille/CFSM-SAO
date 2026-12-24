@@ -5,7 +5,7 @@ import type { HomepagePingDisplayLine } from "@/types/cfsm";
 import { formatClockTime, trimFixed } from "@/utils/format";
 import { CanvasStrip, safeCanvasColor } from "./CanvasStrip";
 import { PingLineSwitcher } from "./PingLineSwitcher";
-import { curveFade, curvePath, curveSample, curveY, drawPingCurves, type CurveColors, type CurveSample } from "./pingCurve";
+import { curveFade, curvePath, curveSample, curveSplit, curveY, drawPingCurves, type CurveColors, type CurveSample } from "./pingCurve";
 import { resolveTouchBucketIndex, TOUCH_BUCKET_HOLD_MS } from "./touchBucketPick";
 
 function MetricIcon({ metric }: { metric: "latency" | "loss" }) {
@@ -57,11 +57,11 @@ const MiniPlot = memo(function MiniPlot({ samples, peak, height }: PlotProps) {
         </pattern>
       </defs>
       {samples.map((s, i) => s.latency == null && (
-        <rect key={i} x={i * step} width={step} height={s.loss == null ? height : height * 0.65}
+        <rect key={i} x={i * step} width={step} height={s.loss == null ? height : height * curveSplit}
           fill={`url(#${id}-${s.offline || s.loss === 100 ? "offline" : "gap"})`} />
       ))}
       {(["latency", "loss"] as const).map(metric => {
-        const paths = curvePath(samples, points, metric, step, metric === "latency" ? height * 0.69 : height);
+        const paths = curvePath(samples, points, metric, step, metric === "latency" ? height * curveSplit : height);
         if (!paths.line) return null;
         const ink = `url(#${id}-${metric})`;
         const weight = metric === "latency" ? 2 : 1.6;
@@ -73,8 +73,8 @@ const MiniPlot = memo(function MiniPlot({ samples, peak, height }: PlotProps) {
               ))}
             </linearGradient>
             <linearGradient id={`${id}-${metric}-fade`} gradientUnits="userSpaceOnUse"
-              x1="0" x2="0" y1={metric === "latency" ? 0 : height * 0.65}
-              y2={Math.floor(metric === "latency" ? height * 0.69 : height) - 1}>
+              x1="0" x2="0" y1={metric === "latency" ? 0 : height * curveSplit}
+              y2={Math.floor(metric === "latency" ? height * curveSplit : height) - 1}>
               {curveFade.map(({ offset, alpha }) => <stop key={offset} offset={offset} stopColor="white" stopOpacity={alpha} />)}
             </linearGradient>
             <mask id={`${id}-${metric}-mask`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
@@ -111,7 +111,7 @@ export function PingCurves({ uuid, lines, colors, density = "large" }: {
 }) {
   const [index, setIndex] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const height = density === "large" ? 44 : density === "list" ? 30 : 36;
+  const height = density === "large" ? 56 : density === "list" ? 36 : 44;
   const CurvePlot = density === "mini" ? MiniPlot : Plot;
   const timeline = lines[0]?.buckets ?? [];
   const count = timeline.length;

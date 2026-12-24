@@ -29,11 +29,14 @@ export const curveFade = [
   { offset: 1, alpha: 0 },
 ];
 
-// 两条轨道分开缩放。延迟使用该节点所有线路的共同上限，丢包用平方根刻度放大小比例变化。
+// 上下轨道共用分界，给丢包留出足够高度。固定对数刻度让低丢包峰可见，
+// 各线路仍可直接比较，读数和分档颜色始终使用原始百分比。
+export const curveSplit = 0.56;
+const lossScale = Math.log1p(100 * 10);
 export function curveY(sample: CurveSample, peak: number, height: number) {
   return {
-    latency: sample.latency == null ? null : height * 0.61 - (height * 0.61 - 4) * sample.latency / peak,
-    loss: sample.loss == null ? null : height - 3 - height * 0.23 * Math.sqrt(sample.loss / 100),
+    latency: sample.latency == null ? null : height * (curveSplit - 0.08) - (height * (curveSplit - 0.08) - 4) * sample.latency / peak,
+    loss: sample.loss == null ? null : height - 5 - (height * (1 - curveSplit) - 6) * Math.log1p(sample.loss * 10) / lossScale,
   };
 }
 
@@ -92,7 +95,7 @@ export function drawPingCurves(
     if (sample.latency != null) return;
     const missing = !sample.offline && sample.loss == null;
     const left = i * step;
-    const bottom = sample.loss == null ? height : height * 0.65;
+    const bottom = sample.loss == null ? height : height * curveSplit;
     ctx.save();
     ctx.beginPath();
     ctx.rect(left, 0, step, bottom);
@@ -119,7 +122,7 @@ export function drawPingCurves(
   });
 
   for (const metric of ["latency", "loss"] as const) {
-    const baseline = metric === "latency" ? height * 0.69 : height;
+    const baseline = metric === "latency" ? height * curveSplit : height;
     const paths = curvePath(samples, points, metric, step, baseline);
     if (!paths.line) continue;
     const ink = ctx.createLinearGradient(0, 0, width, 0);
@@ -132,7 +135,7 @@ export function drawPingCurves(
     ctx.clip(area);
     // 在裁剪边界之前渐隐至透明，避免半透明底边形成细横线。
     const end = Math.floor(baseline) - 1;
-    const fade = ctx.createLinearGradient(0, metric === "latency" ? 0 : height * 0.65, 0, end);
+    const fade = ctx.createLinearGradient(0, metric === "latency" ? 0 : height * curveSplit, 0, end);
     for (const { offset, alpha } of curveFade) fade.addColorStop(offset, `rgba(0,0,0,${alpha})`);
     ctx.fillStyle = ink;
     ctx.fillRect(0, 0, width, end);

@@ -85,6 +85,15 @@ describe("三网曲线", () => {
     });
   });
 
+  it.each([36, 44, 56])("高度 %i 时小比例丢包可见，零值及悬停圆点留出底边", height => {
+    const y = (loss: number) => curveY(curveSample({ ...bucket, loss }, colors), 100, height).loss!;
+    expect(height - y(0)).toBeGreaterThanOrEqual(5);
+    expect(y(0) - y(2)).toBeGreaterThan(4);
+    expect(y(0.5)).toBeGreaterThan(y(2));
+    expect(y(2)).toBeGreaterThan(y(100));
+    expect(y(100)).toBeGreaterThan(curveY(curveSample(bucket, colors), 100, height).latency! + 3);
+  });
+
   it("缺样处不连线，丢包和延迟的绘制区域不重叠", () => {
     const point = (value: number | null, loss: number | null) =>
       curveY(curveSample({ ...bucket, value, loss }, colors), 100, 36);
