@@ -193,7 +193,7 @@ export function healthBarSlotModel(
         active: true,
         heightFraction: HEALTH_LOSS_BAR_HEIGHT,
         color,
-        ...(options?.enablePingLatencyHatch && { hatch: latencyHatch(color, !!options.isDark) }),
+        ...(value > 0 && options?.enablePingLatencyHatch && { hatch: latencyHatch(color, !!options.isDark) }),
         alpha: 0.94,
       };
     }

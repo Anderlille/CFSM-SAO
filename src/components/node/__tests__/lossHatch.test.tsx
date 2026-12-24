@@ -12,7 +12,7 @@ vi.mock("@/hooks/useThemeSettings", () => ({ useThemeSettings: vi.fn() }));
 vi.mock("@/hooks/useAppearance", () => ({ useAppearance: () => "light" }));
 
 const buckets = [0, 1, 5, 25, null, null].map((loss, index) => ({
-  index, loss, value: 30, total: loss == null ? 0 : 100, lost: loss ?? 0,
+  index, loss, value: index === 0 ? 0 : 30, total: loss == null ? 0 : 100, lost: loss ?? 0,
   startAt: null, endAt: null, offline: index === 5,
 }));
 
@@ -191,17 +191,32 @@ describe("latency bar fill", () => {
     expect(slots.map(slot => slot.color)).toEqual([
       "#0a0", "#0a0", "#ccff11", "#ccff11", "#299ae2", "#299ae2", "#222", "#222", "#e42",
     ]);
-    expect(slots.every(slot => slot.hatch?.lineWidth === 1.1)).toBe(true);
-    expect(new Set(slots.map(slot => slot.hatch?.background)).size).toBe(5);
+    expect(slots[0]).toEqual(healthBarSlotModel(buckets[0], "latency", {
+      ...options, enablePingLatencyHatch: false,
+    }));
+    expect(slots[0].hatch).toBeUndefined();
+    expect(slots.slice(1).every(slot => slot.hatch?.lineWidth === 1.1)).toBe(true);
+    expect(new Set(slots.slice(1).map(slot => slot.hatch?.background)).size).toBe(5);
     for (const value of [null, -1, NaN, Infinity]) {
       expect(healthBarSlotModel({ ...buckets[0], value }, "latency", options).hatch).toBeUndefined();
     }
     expect(healthBarSlotModel(buckets[5], "latency", options).hatch).toBeUndefined();
   });
 
-  it("stripes compact and mini latency samples independently of the loss switch", () => {
+  it("uses the latency value alone to decide whether to stripe a valid sample", () => {
+    const options = { enablePingLatencyHatch: true, enablePingLossHatch: true };
+    const zero = healthBarSlotModel({ ...buckets[2], value: 0 }, "latency", options);
+    const positive = healthBarSlotModel({ ...buckets[0], value: 0.1 }, "latency", options);
+    expect(zero.active).toBe(true);
+    expect(zero.hatch).toBeUndefined();
+    expect(positive.hatch).toBeDefined();
+    expect(positive.color).toBe(zero.color);
+    expect(positive.heightFraction).toBe(zero.heightFraction);
+  });
+
+  it("keeps zero latency solid on compact and mini cards independently of the loss switch", () => {
     const { compact, mini } = renderBars(false, "latency", true);
-    const expected = [true, true, true, true, true, false];
+    const expected = [false, true, true, true, true, false];
     expect(compact.map(bar => bar.getAttribute("style")?.includes("repeating-linear-gradient"))).toEqual(expected);
     expect(mini.map(bar => bar.getAttribute("fill")?.startsWith("url("))).toEqual(expected);
     expect(renderBars(false, "loss", true).root.innerHTML).not.toContain("pattern");

@@ -935,7 +935,7 @@ export function ServerTab({
               <div className="flex flex-wrap items-center justify-between gap-1 text-[12px]">
                 <span className="font-medium text-(--text-secondary) flex items-center gap-1.5">
                   <Activity size={13} className="text-(--status-success)" />
-                  延迟光柱实时效果 (示例梯度 15ms ~ 320ms)
+                  延迟光柱实时效果（首柱为 0 ms，最高 320 ms）
                 </span>
                 <span className="tabular font-medium text-(--text-tertiary) text-[11px]">
                   门槛：{draft.pingLatencyThresholds.excellent}ms / {draft.pingLatencyThresholds.good}ms / {draft.pingLatencyThresholds.moderate}ms / {draft.pingLatencyThresholds.elevated}ms
@@ -958,7 +958,7 @@ export function ServerTab({
                   延迟使用斜纹填充
                 </span>
                 <span className="text-[12px] text-(--text-tertiary)">
-                  五档延迟分别使用各自颜色的斜纹，离线和无样本时保持纯色。
+                  延迟大于 0 ms 时按档位显示斜纹。0 ms、离线和无样本时保持纯色。
                 </span>
               </span>
               <input

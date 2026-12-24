@@ -217,7 +217,7 @@ export const TRAFFIC_SPECTRUM_ANCHOR_CONFIG = [
 ] as const;
 
 export const PREVIEW_LATENCY_BUCKETS: PingOverviewBucket[] = [
-  18, 36, 55, 72, 88, 105, 120, 138, 155, 168, 185, 198, 215, 245, 280, 320,
+  0, 36, 55, 72, 88, 105, 120, 138, 155, 168, 185, 198, 215, 245, 280, 320,
 ].map((v, i) => ({
   index: i,
   value: v,
