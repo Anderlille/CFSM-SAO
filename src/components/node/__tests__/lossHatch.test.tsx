@@ -12,7 +12,7 @@ vi.mock("@/hooks/useThemeSettings", () => ({ useThemeSettings: vi.fn() }));
 vi.mock("@/hooks/useAppearance", () => ({ useAppearance: () => "light" }));
 
 const buckets = [0, 1, 5, 25, null, null].map((loss, index) => ({
-  index, loss, value: index === 0 ? 0 : 30, total: loss == null ? 0 : 100, lost: loss ?? 0,
+  index, loss, value: [0, 36, 60, 61, 220, 220][index], total: loss == null ? 0 : 100, lost: loss ?? 0,
   startAt: null, endAt: null, offline: index === 5,
 }));
 
@@ -194,29 +194,30 @@ describe("latency bar fill", () => {
     expect(slots[0]).toEqual(healthBarSlotModel(buckets[0], "latency", {
       ...options, enablePingLatencyHatch: false,
     }));
-    expect(slots[0].hatch).toBeUndefined();
-    expect(slots.slice(1).every(slot => slot.hatch?.lineWidth === 1.1)).toBe(true);
-    expect(new Set(slots.slice(1).map(slot => slot.hatch?.background)).size).toBe(5);
+    expect(slots.slice(0, 2).map(slot => slot.hatch)).toEqual([undefined, undefined]);
+    expect(slots.slice(2).every(slot => slot.hatch?.lineWidth === 1.1)).toBe(true);
+    expect(new Set(slots.slice(2).map(slot => slot.hatch?.background)).size).toBe(4);
     for (const value of [null, -1, NaN, Infinity]) {
       expect(healthBarSlotModel({ ...buckets[0], value }, "latency", options).hatch).toBeUndefined();
     }
     expect(healthBarSlotModel(buckets[5], "latency", options).hatch).toBeUndefined();
   });
 
-  it("uses the latency value alone to decide whether to stripe a valid sample", () => {
-    const options = { enablePingLatencyHatch: true, enablePingLossHatch: true };
-    const zero = healthBarSlotModel({ ...buckets[2], value: 0 }, "latency", options);
-    const positive = healthBarSlotModel({ ...buckets[0], value: 0.1 }, "latency", options);
-    expect(zero.active).toBe(true);
-    expect(zero.hatch).toBeUndefined();
-    expect(positive.hatch).toBeDefined();
-    expect(positive.color).toBe(zero.color);
-    expect(positive.heightFraction).toBe(zero.heightFraction);
+  it("uses the excellent threshold even if two tiers share a color", () => {
+    const options = {
+      enablePingLatencyHatch: true, enablePingLossHatch: true,
+      latencyColors: { excellent: "#0a0", good: "#0a0", moderate: "#ff0", elevated: "#f80", critical: "#f00" },
+    };
+    const slots = [0, 0.1, 36, 60, 60.1].map(value =>
+      healthBarSlotModel({ ...buckets[2], value }, "latency", options));
+    expect(slots.every(slot => slot.active && slot.color === "#0a0")).toBe(true);
+    expect(slots.map(slot => !!slot.hatch)).toEqual([false, false, false, false, true]);
+    expect(new Set(slots.map(slot => slot.heightFraction)).size).toBe(1);
   });
 
-  it("keeps zero latency solid on compact and mini cards independently of the loss switch", () => {
+  it("keeps the whole excellent tier solid on compact and mini cards independently of the loss switch", () => {
     const { compact, mini } = renderBars(false, "latency", true);
-    const expected = [false, true, true, true, true, false];
+    const expected = [false, false, false, true, true, false];
     expect(compact.map(bar => bar.getAttribute("style")?.includes("repeating-linear-gradient"))).toEqual(expected);
     expect(mini.map(bar => bar.getAttribute("fill")?.startsWith("url("))).toEqual(expected);
     expect(renderBars(false, "loss", true).root.innerHTML).not.toContain("pattern");

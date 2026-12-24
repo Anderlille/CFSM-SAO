@@ -935,7 +935,7 @@ export function ServerTab({
               <div className="flex flex-wrap items-center justify-between gap-1 text-[12px]">
                 <span className="font-medium text-(--text-secondary) flex items-center gap-1.5">
                   <Activity size={13} className="text-(--status-success)" />
-                  延迟光柱实时效果（首柱为 0 ms，最高 320 ms）
+                  延迟光柱实时效果（0–320 ms）
                 </span>
                 <span className="tabular font-medium text-(--text-tertiary) text-[11px]">
                   门槛：{draft.pingLatencyThresholds.excellent}ms / {draft.pingLatencyThresholds.good}ms / {draft.pingLatencyThresholds.moderate}ms / {draft.pingLatencyThresholds.elevated}ms
@@ -958,7 +958,7 @@ export function ServerTab({
                   延迟使用斜纹填充
                 </span>
                 <span className="text-[12px] text-(--text-tertiary)">
-                  延迟大于 0 ms 时按档位显示斜纹。0 ms、离线和无样本时保持纯色。
+                  仅延迟超过极佳门槛（{draft.pingLatencyThresholds.excellent} ms）时显示斜纹。极佳档、离线和无样本时保持纯色。
                 </span>
               </span>
               <input
@@ -973,7 +973,9 @@ export function ServerTab({
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {LATENCY_TIER_CONFIG.map(({ key, label, hint, defaultColor }) => {
                 const currentColor = draft.pingLatencyColors[key];
-                const hatch = draft.enablePingLatencyHatch ? latencyHatch(currentColor, isDark) : undefined;
+                const hatch = draft.enablePingLatencyHatch && key !== "excellent"
+                  ? latencyHatch(currentColor, isDark)
+                  : undefined;
                 const isThresholdEditable = key !== "critical";
                 const thresholdVal = isThresholdEditable
                   ? draft.pingLatencyThresholds[key]

@@ -2,6 +2,7 @@
 
 import { formatUptimeDays, trimFixed } from "@/utils/format";
 import { latencyHeatColor, lossHeatColor } from "@/utils/metricTone";
+import { DEFAULT_PING_LATENCY_THRESHOLDS } from "@/utils/themeSettings";
 import type { PingOverviewBucket } from "@/types/cfsm";
 
 /** 卡片标签行的完整 tag 列表 tooltip(几种卡片布局共用同一文案)。 */
@@ -186,14 +187,17 @@ export function healthBarSlotModel(
   if (kind === "latency") {
     const value = bucket.value;
     if (value != null && Number.isFinite(value) && value >= 0) {
+      const thresholds = options?.latencyThresholds ?? DEFAULT_PING_LATENCY_THRESHOLDS;
       const color = options?.latencyThresholds || options?.latencyColors
-        ? resolveCustomLatencyColor(value, options.latencyThresholds, options.latencyColors)
+        ? resolveCustomLatencyColor(value, thresholds, options.latencyColors)
         : latencyHeatColor(value);
       return {
         active: true,
         heightFraction: HEALTH_LOSS_BAR_HEIGHT,
         color,
-        ...(value > 0 && options?.enablePingLatencyHatch && { hatch: latencyHatch(color, !!options.isDark) }),
+        ...(options?.enablePingLatencyHatch && value > thresholds.excellent && {
+          hatch: latencyHatch(color, !!options.isDark),
+        }),
         alpha: 0.94,
       };
     }
