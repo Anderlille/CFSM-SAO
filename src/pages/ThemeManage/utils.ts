@@ -189,6 +189,7 @@ export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
     homepagePingBindings: settings.homepagePingBindings,
     homepageDefaultPingTaskId: settings.homepageDefaultPingTaskId,
     enableHomepageMultiPing: settings.enableHomepageMultiPing,
+    enableThreeNetCurve: settings.enableThreeNetCurve,
     homepageMultiPingTaskIds:
       settings.homepageMultiPingTaskIds.length > 0
         ? settings.homepageMultiPingTaskIds

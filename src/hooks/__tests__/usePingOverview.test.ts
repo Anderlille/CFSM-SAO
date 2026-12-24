@@ -4,6 +4,7 @@ import {
   HOMEPAGE_PING_BUCKET_COUNT,
   buildPingOverviewItem,
   resolveHomepagePingRequestMode,
+  sharedPingWindowMs,
   withLiveLatency,
 } from "@/hooks/usePingOverview";
 import type { PingLiveSample } from "@/services/pingLiveStore";
@@ -22,6 +23,21 @@ function sample(
     ping: { ...EMPTY_CARRIER_PING, ...values },
   };
 }
+
+describe("sharedPingWindowMs", () => {
+  it("aligns CFSM carrier windows with different start times and explicit empty slots", () => {
+    const lines = [
+      { samples: [{ time: NOW - 40 * MINUTE_MS, value: 20 }] },
+      { samples: [{ time: NOW - 10 * MINUTE_MS, value: 80 }], emptyTimes: [NOW - HOUR_MS] },
+      { samples: [] },
+    ];
+    const span = sharedPingWindowMs(lines, NOW);
+    expect(span).toBe(HOUR_MS);
+    const buckets = lines.map(line => buildPingBuckets(line, 20, NOW, null, span));
+    expect(buckets.map(row => row[0].startAt)).toEqual(Array(3).fill(NOW - HOUR_MS));
+    expect(buckets.map(row => row[10].endAt)).toEqual(Array(3).fill(NOW - 27 * MINUTE_MS));
+  });
+});
 
 describe("buildPingOverviewItem", () => {
   it("picks the carrier that matches the task id", () => {

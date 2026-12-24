@@ -216,6 +216,27 @@ export const TRAFFIC_SPECTRUM_ANCHOR_CONFIG = [
   },
 ] as const;
 
+// 固定的示例时段，仅供设置页预览，首页只使用 CFSM 实际上报的数据。
+const curveExamples: { taskName: string; values: number[]; losses: Partial<Record<number, number>> }[] = [
+  { taskName: "电信", values: [34, 46, 38, 40, 72, 97, 52, 48, 44, 52, 104, 183, 88, 52, 61, 48, 51, 45, 36, 42],
+    losses: { 5: 2, 10: 7, 11: 16, 12: 4 } },
+  { taskName: "联通", values: [82, 66, 73, 118, 93, 74, 91, 123, 210, 115, 84, 98, 75, 63, 92, 138, 105, 91, 74, 78],
+    losses: { 3: 2, 7: 5, 8: 36, 9: 9, 15: 2, 19: 1 } },
+  { taskName: "移动", values: [136, 121, 150, 143, 132, 95, 89, 82, 116, 155, 137, 108, 97, 112, 182, 206, 118, 99, 114, 120],
+    losses: { 2: 6, 9: 2, 14: 8, 15: 22, 16: 3, 19: 5 } },
+];
+
+export const PREVIEW_PING_CURVES = curveExamples.map(({ taskName, values, losses }) => {
+  const start = new Date(2026, 0, 1, 12).getTime();
+  const buckets = values.map((value, index) => {
+    const loss = losses[index] ?? 0;
+    return { index, value, loss, total: 100, lost: loss,
+      startAt: start + index * 180000, endAt: start + (index + 1) * 180000 };
+  });
+  const loss = buckets.reduce((sum, b) => sum + b.loss, 0) / buckets.length;
+  return { taskName, buckets, lastValue: values[values.length - 1], loss };
+});
+
 export const PREVIEW_LATENCY_BUCKETS: PingOverviewBucket[] = [
   0, 36, 60, 72, 88, 105, 120, 138, 155, 168, 185, 198, 215, 245, 280, 320,
 ].map((v, i) => ({

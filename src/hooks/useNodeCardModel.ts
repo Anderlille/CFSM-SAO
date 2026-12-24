@@ -3,6 +3,7 @@ import { useHourlyClock, useMinuteClock } from "@/hooks/useClock";
 import { useNodeCardSnapshots, useShowThreeNetDetails } from "@/hooks/useNode";
 import {
   buildPingBuckets,
+  sharedPingWindowMs,
   useNodeMultiPingTaskIds,
   useNodePingOverview,
   useNodePingOverviewLines,
@@ -67,6 +68,7 @@ export function useNodeCardModel(
     showCardPrice,
     homepagePingBindings,
     enableHomepageMultiPing,
+    enableThreeNetCurve,
     homepageMultiPingTaskIds,
     pingLatencyThresholds,
     pingLatencyColors,
@@ -147,6 +149,9 @@ export function useNodeCardModel(
     ) {
       return [];
     }
+    const windowMs = latencyWindowMs ?? (enableThreeNetCurve
+      ? sharedPingWindowMs(realPingLines, bucketNow, offlineSince)
+      : undefined);
     return nodeMultiPingTaskIds.map((taskId) => {
       const loaded = realPingLines.find((line) => line.taskId === taskId);
       const line: HomepagePingLine =
@@ -169,12 +174,13 @@ export function useNodeCardModel(
           pingBucketCount,
           bucketNow,
           offlineSince,
-          latencyWindowMs,
+          windowMs,
         ),
       };
     });
   }, [
     bucketNow,
+    enableThreeNetCurve,
     carrierNames,
     latencyWindowMs,
     multiPingActive,

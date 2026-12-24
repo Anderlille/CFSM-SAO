@@ -2,6 +2,8 @@ import { memo, useState } from "react";
 import { clsx } from "clsx";
 import { useMetricColorsVersion } from "@/hooks/useMetricColors";
 import { usePreferences } from "@/hooks/usePreferences";
+import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { PingCurves } from "./PingCurves";
 import type { HomepagePingDisplayLine } from "@/types/cfsm";
 import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { LatencyBars } from "./LatencyBars";
@@ -175,6 +177,15 @@ export const MultiPingStatus = memo(function MultiPingStatus({
   const { resolvedAppearance } = usePreferences();
   const colorsVersion = useMetricColorsVersion();
   const redrawKey = `${resolvedAppearance}:${colorsVersion}`;
+  const theme = useThemeSettings();
+
+  if (theme.enableThreeNetCurve) {
+    return (
+      <div className={clsx("multi-ping-status", `is-${density}`, className)}>
+        <PingCurves lines={lines} uuid={uuid} colors={theme} compact={density === "compact"} />
+      </div>
+    );
+  }
 
   return (
     <div

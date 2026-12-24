@@ -479,6 +479,7 @@ export interface ResolvedThemeSettings {
   homepagePingBindings: HomepagePingTaskBindings;
   homepageDefaultPingTaskId: number;
   enableHomepageMultiPing: boolean;
+  enableThreeNetCurve: boolean;
   homepageMultiPingTaskIds: number[];
   homepagePingLineOverrides: PingLineOverridesByNode;
   fakePingForUnbound: boolean;
@@ -558,6 +559,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   homepagePingBindings: {},
   homepageDefaultPingTaskId: DEFAULT_HOMEPAGE_PING_TASK_ID,
   enableHomepageMultiPing: true,
+  enableThreeNetCurve: false,
   homepageMultiPingTaskIds: [...DEFAULT_HOMEPAGE_MULTI_PING_TASK_IDS],
   homepagePingLineOverrides: EMPTY_PING_LINE_OVERRIDES_BY_NODE,
   fakePingForUnbound: false,
@@ -1107,6 +1109,7 @@ export function normalizeThemeSettings(
       settings?.homepageDefaultPingTaskId,
     ),
     enableHomepageMultiPing: enabledUnlessFalse(settings?.enableHomepageMultiPing),
+    enableThreeNetCurve: settings?.enableThreeNetCurve === true,
     homepageMultiPingTaskIds,
     homepagePingLineOverrides: normalizePingLineOverridesByNode(settings?.homepagePingLineOverrides),
     fakePingForUnbound: settings?.fakePingForUnbound === true,

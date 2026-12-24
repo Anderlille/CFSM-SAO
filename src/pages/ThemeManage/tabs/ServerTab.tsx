@@ -1,6 +1,7 @@
 import { lossBarPaint } from "@/components/node/lossBarPaint";
 import { barSwatchStyle, latencyHatch } from "@/components/node/barHatch";
 import { useAppearance } from "@/hooks/useAppearance";
+import { useShowThreeNetDetails } from "@/hooks/useNode";
 import {
   Activity,
   ChevronDown,
@@ -17,6 +18,7 @@ import {
 import { clsx } from "clsx";
 import { InstancePanel } from "@/components/instance/InstancePanel";
 import { LatencyBars } from "@/components/node/LatencyBars";
+import { PingCurves } from "@/components/node/PingCurves";
 import { QualityBars } from "@/components/node/QualityBars";
 import { SettingSelect, ToggleRow } from "../components/SettingControls";
 import { TaskBindingSection } from "../components/TaskBindingSection";
@@ -34,6 +36,7 @@ import {
   LATENCY_TIER_CONFIG,
   LOSS_TIER_CONFIG,
   PREVIEW_LATENCY_BUCKETS,
+  PREVIEW_PING_CURVES,
   PREVIEW_LOSS_BUCKETS,
 } from "../constants";
 import { lossDefaultsForDraft } from "../utils";
@@ -119,6 +122,7 @@ export function ServerTab({
   setNodeSearch: (val: string) => void;
 }) {
   const appearance = useAppearance();
+  const showThreeNetDetails = useShowThreeNetDetails();
   const isDark = appearance === "dark";
   const lossDefaults = lossDefaultsForDraft(draft);
   const { low, medium } = draft.pingLossThresholds;
@@ -456,13 +460,30 @@ export function ServerTab({
             ) : null}
           </div>
 
+          <ToggleRow
+            field="enableThreeNetCurve"
+            title="三网曲线显示"
+            desc="多线模式下，大卡片和小卡片用曲线替代光柱。上方为延迟，下方为丢包，颜色跟随各自档位。滑动或点按可对比同一时段。"
+            checked={draft.enableThreeNetCurve}
+            onPatch={patch}
+          />
+          {draft.enableThreeNetCurve && (
+            <div className="surface-inset flex flex-col gap-3 px-4 py-4">
+              <span className="setting-subhead-title">三网曲线预览（示例数据）</span>
+              {!draft.enableHomepageMultiPing && <p className="setting-hint">当前为单线模式，切换到多线模式后首页才会显示三网曲线。</p>}
+              {!showThreeNetDetails && <p className="setting-hint">CFSM 后台未开启首页详细 Ping 和丢包数据，首页将沿用单线显示。</p>}
+              <div className="w-full max-w-lg self-center">
+                <PingCurves lines={PREVIEW_PING_CURVES} colors={draft} />
+              </div>
+            </div>
+          )}
           {draft.enableHomepageMultiPing ? (
             <div className="surface-inset flex flex-col gap-3 px-4 py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="setting-subhead-title">多线槽位</span>
                   <p className="setting-hint mt-1">
-                    卡片将依序展示各线路的实时延迟光柱。
+                    卡片将依序展示各线路的延迟和丢包{draft.enableThreeNetCurve ? "曲线" : "光柱"}。
                   </p>
                 </div>
                 {draft.homepageMultiPingTaskIds.length < multiPingSlotLimit && (

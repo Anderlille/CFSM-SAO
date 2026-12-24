@@ -575,6 +575,108 @@
   height: 9px;
 }
 
+.ping-curves {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: var(--text-secondary);
+}
+
+.ping-curve-header,
+.ping-curve-head,
+.ping-curve-header span,
+.ping-curve-head .multi-ping-value {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ping-curve-header {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.ping-curve-header[data-active="true"] {
+  color: var(--text-primary);
+}
+
+.ping-curve-header span:first-of-type {
+  margin-left: auto;
+}
+
+.ping-curve-header span + span,
+.ping-curve-head .multi-ping-value + .multi-ping-value {
+  margin-left: 9px;
+}
+
+.ping-curve-lane {
+  min-width: 0;
+  padding: 6px 9px;
+  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+}
+
+.ping-curve-head {
+  line-height: 16px;
+  margin-bottom: 3px;
+}
+
+.ping-curve-head .multi-ping-name {
+  margin-right: auto;
+  font-size: 11.5px;
+}
+
+.ping-curve-head svg {
+  color: var(--text-tertiary);
+}
+
+.ping-curve-track {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 4px;
+}
+
+.ping-curve-track:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: 2px;
+}
+
+.ping-curve-track canvas {
+  display: block;
+  pointer-events: none;
+}
+
+.ping-curve-guide {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--text-secondary);
+  pointer-events: none;
+}
+
+.ping-curve-guide i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--bg-card);
+  border-radius: 50%;
+  transform: translate(-45%, -50%);
+}
+
+.is-compact .ping-curves {
+  gap: 4px;
+}
+
+.is-compact .ping-curve-lane {
+  padding: 4px 6px;
+}
+
 .server-health-block {
   display: flex;
   flex-direction: column;

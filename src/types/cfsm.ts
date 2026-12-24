@@ -608,6 +608,7 @@ export interface ThemeSettings {
   homepagePingBindings?: Record<string, string[]>;
   homepageDefaultPingTaskId?: number;
   enableHomepageMultiPing?: boolean;
+  enableThreeNetCurve?: boolean;
   homepageMultiPingTaskIds?: number[];
   /** 站长在卡片上换好、「保存到后端」写上来的逐节点换线：`{ uuid: { 行号: 线路 id } }`。 */
   homepagePingLineOverrides?: Record<string, Record<string, number>>;
