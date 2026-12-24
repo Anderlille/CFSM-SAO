@@ -40,7 +40,7 @@ describe("三网曲线", () => {
     expect(loss.stops[1].color).toBe("#ddaa00");
   });
 
-  it("连续零丢包不绘制横线，仍可读取 0%，相邻丢包峰分别起落", () => {
+  it("仅全程零丢包时隐藏，有丢包时零值按正常档颜色连续绘制", () => {
     const samples = [0, 0, 6, 0, 0, 4, 0, 0].map(loss => curveSample({ ...bucket, loss }, colors));
     const points = samples.map(s => curveY(s, 80, 36));
     const flat = curvePath(samples.slice(0, 2), points.slice(0, 2), "loss", 10, 36);
@@ -48,9 +48,11 @@ describe("三网曲线", () => {
     expect(flat.area).toBe("");
     expect(points[0].loss).not.toBeNull();
     const peaks = curvePath(samples, points, "loss", 10, 36);
-    expect(peaks.stops.map(s => s.opacity)).toEqual([0, 0, 1, 0, 0, 1, 0, 0]);
-    expect(peaks.line.match(/M/g)).toHaveLength(2);
-    expect(peaks.line).not.toContain("H");
+    expect(peaks.stops[1]).toEqual({ offset: 1.5 / 8, color: "#008877" });
+    expect(peaks.stops[3]).toEqual({ offset: 3.5 / 8, color: "#008877" });
+    expect(peaks.line.match(/M/g)).toHaveLength(1);
+    expect(peaks.line.match(/C/g)).toHaveLength(7);
+    expect(peaks.line).toMatch(/^M0 .*H80$/);
     expect(curvePath(samples, points, "latency", 10, 25).line).not.toBe("");
   });
 

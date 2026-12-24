@@ -66,10 +66,10 @@ const MiniPlot = memo(function MiniPlot({ samples, peak, height }: PlotProps) {
         const ink = `url(#${id}-${metric})`;
         const weight = metric === "latency" ? 2 : 1.6;
         return (
-          <g key={metric}>
+          <g key={metric} strokeLinecap="round">
             <linearGradient id={`${id}-${metric}`} gradientUnits="userSpaceOnUse" x2={width}>
-              {paths.stops.map(({ offset, color, opacity }, i) => (
-                <stop key={i} offset={offset} stopColor={color} stopOpacity={opacity} />
+              {paths.stops.map(({ offset, color }, i) => (
+                <stop key={i} offset={offset} stopColor={color} />
               ))}
             </linearGradient>
             <linearGradient id={`${id}-${metric}-fade`} gradientUnits="userSpaceOnUse"

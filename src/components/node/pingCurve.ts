@@ -45,9 +45,13 @@ export function curvePath(
   samples: CurveSample[], points: ReturnType<typeof curveY>[], metric: "latency" | "loss",
   step: number, baseline: number,
 ) {
-  const stops: { offset: number; color: string; opacity: number }[] = [];
+  const stops: { offset: number; color: string }[] = [];
   let line = "";
   let area = "";
+  // 按单条线路的整个可见窗口判断，零值仍参与读数和分档连线。
+  if (metric === "loss" && !samples.some(sample => (sample.loss ?? 0) > 0)) {
+    return { line, area, stops };
+  }
   let start = 0;
   let run = "";
   points.forEach((point, index) => {
@@ -56,25 +60,17 @@ export function curvePath(
     const x = index * step;
     const color = metric === "latency" ? samples[index].latencyColor : samples[index].lossColor;
     // 样本中心保留该档原色，两个中心之间由浏览器平滑插值。
-    // 0% 只连接相邻的丢包峰，不在正常时段画贯穿整行的基线。
-    const zero = metric === "loss" && samples[index].loss === 0;
-    stops.push({ offset: (index + 0.5) / samples.length, color, opacity: zero ? 0 : 1 });
-    const rising = zero && (samples[index + 1]?.loss ?? 0) > 0;
-    const falling = zero && (samples[index - 1]?.loss ?? 0) > 0;
-    if (zero && !rising && !falling) return;
+    stops.push({ offset: (index + 0.5) / samples.length, color });
     const previous = points[index - 1]?.[metric];
-    if (zero && !falling) {
-      start = x + step / 2;
-      run = `M${start} ${y}`;
-    } else if (previous == null) {
+    if (previous == null) {
       start = x;
       run = `M${x} ${y}H${x + step / 2}`;
     } else {
       // 水平切线连接相邻样本，不越过局部峰值。
       run += `C${x} ${previous} ${x} ${y} ${x + step / 2} ${y}`;
     }
-    if (zero ? !rising : points[index + 1]?.[metric] == null) {
-      if (!zero) run += `H${x + step}`;
+    if (points[index + 1]?.[metric] == null) {
+      run += `H${x + step}`;
       line += run;
       area += `${run}V${baseline}H${start}Z`;
     }
@@ -126,8 +122,8 @@ export function drawPingCurves(
     const paths = curvePath(samples, points, metric, step, baseline);
     if (!paths.line) continue;
     const ink = ctx.createLinearGradient(0, 0, width, 0);
-    for (const { offset, color, opacity } of paths.stops) {
-      ink.addColorStop(offset, opacity ? color : color + (color.length === 4 ? "0" : "00"));
+    for (const { offset, color } of paths.stops) {
+      ink.addColorStop(offset, color);
     }
     const line = new Path2D(paths.line);
     const area = new Path2D(paths.area);
@@ -145,6 +141,7 @@ export function drawPingCurves(
     ctx.restore();
     const weight = metric === "latency" ? 2 : 1.6;
     ctx.lineJoin = "round";
+    ctx.lineCap = "round";
     // 浅色背景下也能辨认抹茶等低对比度配色，不改变曲线本身的档位色。
     ctx.globalAlpha = metric === "latency" ? 0.12 : 0.06;
     ctx.strokeStyle = neutral;
