@@ -52,6 +52,7 @@ export function SummerScene({options,preview,compact}:{
 }) {
   const bubbles = useRef<HTMLDivElement>(null);
   const sea = useRef<HTMLCanvasElement>(null);
+  const sky = useRef<HTMLDivElement>(null);
   const {speed,density,opacity,summerInteractive,bottom,top} = options;
   useLayoutEffect(()=>{
     if(preview) return;
@@ -61,13 +62,17 @@ export function SummerScene({options,preview,compact}:{
       html.style.setProperty("--winter-gutter",gutter+"px");
       html.classList.add("winter-viewport");
     }
+    const scroll=()=>sky.current?.style.setProperty("--rise",-Math.min(150,scrollY)+"px");
+    scroll();
+    window.addEventListener("scroll",scroll,{passive:true});
     return ()=>{
+      window.removeEventListener("scroll",scroll);
       if(gutter>0){
         html.classList.remove("winter-viewport");
         html.style.removeProperty("--winter-gutter");
       }
     };
-  },[preview]);
+  },[preview,top]);
   useEffect(()=>{
     if(sea.current) return mountSea(sea.current,compact,speed,summerInteractive);
     const sync=()=>bubbles.current?.toggleAttribute("data-hidden",document.hidden);
@@ -95,7 +100,7 @@ export function SummerScene({options,preview,compact}:{
         </svg>
       </div>}
     </div>
-    {top && <div className="summer-sky" style={style} data-playing={!!speed} aria-hidden="true">
+    {top && <div ref={sky} className="summer-sky" style={style} data-playing={!!speed} aria-hidden="true">
       <Sky compact={compact}/>
     </div>}
   </>;

@@ -57,7 +57,7 @@
 .spring-willow {
   --deco-drop:30px;
   position:absolute;
-  top:var(--deco-drop);
+  top:calc(var(--willow-y,0px) + var(--deco-drop));
   right:0;
   width:136px;
   fill:var(--twig);

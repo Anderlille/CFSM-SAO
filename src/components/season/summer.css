@@ -73,7 +73,7 @@
   pointer-events:none;
   z-index:15;
 }
-.summer-sky svg {position:absolute; top:var(--deco-drop,0px)}
+.summer-sky svg {position:absolute; top:calc(var(--rise,0px) + var(--deco-drop,0px))}
 .summer-palm {right:0; width:220px; transform-origin:100% 0; animation:palm calc(6s * var(--rate)) ease-in-out infinite alternate}
 .summer-palm > g > g:nth-child(1) {fill:#79b3a3}
 .summer-palm > g > g:nth-child(2) {fill:#609e86}

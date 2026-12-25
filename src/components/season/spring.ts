@@ -251,6 +251,11 @@ export function mountRain(canvas: HTMLCanvasElement, sprayLayer: HTMLElement, se
   resize.observe(canvas);
   const events = new AbortController();
   const passive = {passive:true,signal:events.signal};
+  const scroll = () => overlay?.style.setProperty("--willow-y",-Math.min(140,Math.max(0,window.scrollY))+"px");
+  if (!preview) {
+    scroll();
+    window.addEventListener("scroll",scroll,passive);
+  }
   if (interactive) window.addEventListener("pointerdown",event=>{
     if (event.target instanceof Element && event.target.closest("button,a,article,input,header,select,textarea")) return;
     const box=canvas.getBoundingClientRect();
