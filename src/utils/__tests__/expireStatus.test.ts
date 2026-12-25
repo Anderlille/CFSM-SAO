@@ -14,7 +14,9 @@ describe("expireStatus semantic tiers", () => {
     expect(getExpireSeverity("", NOW)).toBe("unknown");
     expect(getExpireSeverity(isoInDays(34), NOW)).toBe("normal");
     expect(getExpireSeverity(isoInDays(40000), NOW)).toBe("normal");
-    expect(getExpireSeverity(isoInDays(30), NOW)).toBe("soon");
+    expect(getExpireSeverity(isoInDays(30), NOW)).toBe("normal");
+    expect(getExpireSeverity(isoInDays(15), NOW)).toBe("normal");
+    expect(getExpireSeverity(isoInDays(14), NOW)).toBe("soon");
     expect(getExpireSeverity(isoInDays(8), NOW)).toBe("soon");
     expect(getExpireSeverity(isoInDays(7), NOW)).toBe("urgent");
     expect(getExpireSeverity(isoInDays(3), NOW)).toBe("urgent");
@@ -24,10 +26,14 @@ describe("expireStatus semantic tiers", () => {
 
   it("maps every expiry state to pure CSS semantic tokens without hardcoded colors", () => {
     expect(getExpireTextColor(null, NOW)).toBe("var(--text-tertiary)");
-    expect(getExpireTextColor(isoInDays(34), NOW)).toBe("var(--text-primary)");
-    expect(getExpireTextColor(isoInDays(40000), NOW)).toBe("var(--text-primary)");
-    expect(getExpireTextColor(isoInDays(20), NOW)).toBe("var(--card-tone-warning)");
-    expect(getExpireTextColor(isoInDays(3), NOW)).toBe("var(--card-tone-danger)");
-    expect(getExpireTextColor(isoInDays(-1), NOW)).toBe("var(--card-tone-danger)");
+    for (const days of [15, 18, 30, 31, 36500, 36501]) {
+      expect(getExpireTextColor(isoInDays(days), NOW)).toBe("var(--card-tone-success)");
+    }
+    for (const days of [8, 10, 14]) {
+      expect(getExpireTextColor(isoInDays(days), NOW)).toBe("var(--card-tone-warning)");
+    }
+    for (const days of [7, 5, 1, 0, -1]) {
+      expect(getExpireTextColor(isoInDays(days), NOW)).toBe("var(--card-tone-danger)");
+    }
   });
 });

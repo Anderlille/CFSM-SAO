@@ -137,12 +137,14 @@ describe("getExpireDaysRemaining / formatExpireDays", () => {
 
   it("maps day buckets to tones", () => {
     expect(formatExpireDays(inDays(60))).toEqual({ value: "60", unit: "天", tone: "ok" });
-    expect(formatExpireDays(inDays(15))).toEqual({ value: "15", unit: "天", tone: "warn" });
+    expect(formatExpireDays(inDays(15))).toEqual({ value: "15", unit: "天", tone: "ok" });
+    expect(formatExpireDays(inDays(14))).toEqual({ value: "14", unit: "天", tone: "warn" });
     expect(formatExpireDays(inDays(3))).toEqual({ value: "3", unit: "天", tone: "critical" });
   });
 
   it("treats >100y as a long-term purchase", () => {
-    expect(formatExpireDays(inDays(40_000))).toEqual({ value: "长期", unit: "", tone: "long" });
+    expect(formatExpireDays(inDays(36_500))).toEqual({ value: "36500", unit: "天", tone: "ok" });
+    expect(formatExpireDays(inDays(36_501))).toEqual({ value: "长期", unit: "", tone: "long" });
   });
 
   it("handles the today / expired boundary", () => {

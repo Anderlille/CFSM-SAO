@@ -199,10 +199,10 @@ export function getExpireDaysRemaining(
   return Math.round((targetMidnight - currentMidnight) / 86400000);
 }
 
-function resolveExpireTone(days: number | null | undefined): ExpireTone {
+export function resolveExpireTone(days: number | null | undefined): ExpireTone {
   if (days == null || !Number.isFinite(days)) return "none";
   if (days > LONG_TERM_EXPIRE_DAYS) return "long";
-  if (days > 30) return "ok";
+  if (days >= 15) return "ok";
   if (days > 7) return "warn";
   return "critical";
 }
