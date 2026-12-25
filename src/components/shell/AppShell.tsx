@@ -4,6 +4,7 @@ import { Lock, WifiOff, RotateCw, ArrowRight } from "lucide-react";
 import { TurnstileGate } from "./TurnstileGate";
 import { RealtimeSessionPrompt } from "./RealtimeSessionPrompt";
 import { SiteThemeSyncNotice } from "./SiteThemeSyncNotice";
+import { VisitorInfoCard } from "./VisitorInfoCard";
 import { Spinner } from "@/components/ui/Spinner";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useAuth } from "@/hooks/useAuth";
@@ -163,6 +164,7 @@ export function AppShell() {
   const isCheckingHomeData =
     canHydrateHome && !homeStoreStatus.hydrated && !homeStoreStatus.nodeInfoError;
   const isCheckingShell = isCheckingAccess || isCheckingHomeData;
+  const showVisitor = canHydrateHome && !isCheckingShell && themeSettings.isReady && themeSettings.visitorInfoCardEnabled;
 
   return (
     <div
@@ -173,7 +175,7 @@ export function AppShell() {
       <TurnstileGate />
       {/* SAO 风格顶部导航 Bar 框架 */}
       <header className="mao-top-nav-bar">
-        <div className="mx-auto flex h-14 w-full max-w-430 items-center justify-between px-3 sm:px-5 md:px-6 lg:px-8">
+        <div className={`mx-auto flex h-14 w-full max-w-430 items-center justify-between px-3 sm:px-5 md:px-6 lg:px-8${showVisitor ? " mao-nav-with-visitor" : ""}`}>
           <div className="mao-nav-brand-left flex items-center gap-3">
             <span className="mao-nav-brand-icon" aria-hidden="true">
               <BrandIcon id={currentBrandIcon} />
@@ -182,7 +184,8 @@ export function AppShell() {
               {siteName}
             </span>
           </div>
-          <div className="flex items-center gap-2 min-w-9" />
+          {showVisitor && <VisitorInfoCard />}
+          <div className="flex items-center gap-2 min-w-9 col-start-3 row-start-1" />
         </div>
       </header>
       <main className="app-main flex-1 px-3 pb-8 pt-6 sm:px-5 md:px-6 lg:px-8">
