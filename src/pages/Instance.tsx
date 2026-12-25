@@ -86,7 +86,7 @@ export function Instance() {
   const storeStatus = useNodeStoreStatus(Boolean(uuid));
   // 详情页只订阅这一台的实时推送（后端文档：详情页不要订阅全量再在前端过滤）。
   useRealtimeFocus(uuid);
-  const [chartType, setChartType] = useState<"load" | "ping">("load");
+  const [selectedChart, setSelectedChart] = useState<"load" | "ping">("ping");
   const [loadHours, setLoadHours] = useState(DEFAULT_LOAD_HOURS);
   const [pingHours, setPingHours] = useState(DEFAULT_PING_HOURS);
   const chartControlsRef = useRef<HTMLDivElement | null>(null);
@@ -105,6 +105,7 @@ export function Instance() {
     [maxHistoryHours],
   );
   const showPingChart = themeSettings.isReady && themeSettings.showPingChart;
+  const chartType = showPingChart ? selectedChart : "load";
 
   const alignCharts = useCallback(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -136,12 +137,6 @@ export function Instance() {
       );
     }
   }, [pingHours, pingRanges]);
-
-  useEffect(() => {
-    if (!showPingChart && chartType === "ping") {
-      setChartType("load");
-    }
-  }, [chartType, showPingChart]);
 
   if (!uuid) return null;
 
@@ -176,28 +171,28 @@ export function Instance() {
       <InstanceDetails uuid={uuid} onNodeReady={alignCharts} />
       <div ref={chartControlsRef} className="instance-chart-controls">
         <div className="instance-segmented">
-          <button
-            type="button"
-            data-active={chartType === "load" ? "true" : "false"}
-            aria-pressed={chartType === "load"}
-            onClick={() => {
-              startTransition(() => setChartType("load"));
-            }}
-          >
-            负载
-          </button>
           {showPingChart && (
             <button
               type="button"
               data-active={chartType === "ping" ? "true" : "false"}
               aria-pressed={chartType === "ping"}
               onClick={() => {
-                startTransition(() => setChartType("ping"));
+                startTransition(() => setSelectedChart("ping"));
               }}
             >
               Ping
             </button>
           )}
+          <button
+            type="button"
+            data-active={chartType === "load" ? "true" : "false"}
+            aria-pressed={chartType === "load"}
+            onClick={() => {
+              startTransition(() => setSelectedChart("load"));
+            }}
+          >
+            负载
+          </button>
         </div>
         {chartType === "load" && (
           <RangeSelector
