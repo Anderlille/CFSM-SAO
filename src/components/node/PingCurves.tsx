@@ -72,6 +72,11 @@ const MiniPlot = memo(function MiniPlot({ samples, peak, height }: PlotProps) {
                 <stop key={i} offset={offset} stopColor={color} />
               ))}
             </linearGradient>
+            <linearGradient id={`${id}-${metric}-stroke`} gradientUnits="userSpaceOnUse" x2={width}>
+              {paths.strokeStops.map(({ offset, color }, i) => (
+                <stop key={i} offset={offset} stopColor={color} />
+              ))}
+            </linearGradient>
             <linearGradient id={`${id}-${metric}-fade`} gradientUnits="userSpaceOnUse"
               x1="0" x2="0" y1={metric === "latency" ? 0 : height * curveSplit}
               y2={Math.floor(metric === "latency" ? height * curveSplit : height) - 1}>
@@ -82,7 +87,7 @@ const MiniPlot = memo(function MiniPlot({ samples, peak, height }: PlotProps) {
             </mask>
             <path d={paths.area} fill={ink} mask={`url(#${id}-${metric}-mask)`} />
             <path d={paths.line} fill="none" stroke="var(--text-tertiary)" opacity=".12" strokeWidth={weight + 1.2} />
-            <path d={paths.line} fill="none" stroke={ink} strokeWidth={weight} />
+            <path d={paths.line} fill="none" stroke={`url(#${id}-${metric}-stroke)`} strokeWidth={weight} />
           </g>
         );
       })}

@@ -46,6 +46,7 @@ export function curvePath(
   step: number, baseline: number,
 ) {
   const stops: { offset: number; color: string }[] = [];
+  const strokeStops: typeof stops = [];
   let line = "";
   let area = "";
   let start = 0;
@@ -55,8 +56,16 @@ export function curvePath(
     if (y == null) return;
     const x = index * step;
     const color = metric === "latency" ? samples[index].latencyColor : samples[index].lossColor;
-    // 样本中心保留该档原色，两个中心之间由浏览器平滑插值。
+    // 阴影保留中心间渐变。曲线在时段边界放置同位置的两个色标，
+    // 使分档与滑动选中的时段一致，避免跨档混色。
     stops.push({ offset: (index + 0.5) / samples.length, color });
+    const last = strokeStops.at(-1);
+    if (last?.color === color) {
+      last.offset = (index + 1) / samples.length;
+    } else {
+      strokeStops.push({ offset: index / samples.length, color },
+        { offset: (index + 1) / samples.length, color });
+    }
     const previous = points[index - 1]?.[metric];
     if (previous == null) {
       start = x;
@@ -71,7 +80,7 @@ export function curvePath(
       area += `${run}V${baseline}H${start}Z`;
     }
   });
-  return { line, area, stops };
+  return { line, area, stops, strokeStops };
 }
 
 export function drawPingCurves(
@@ -144,7 +153,9 @@ export function drawPingCurves(
     ctx.lineWidth = weight + 1.2;
     ctx.stroke(line);
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = ink;
+    const stroke = ctx.createLinearGradient(0, 0, width, 0);
+    for (const { offset, color } of paths.strokeStops) stroke.addColorStop(offset, color);
+    ctx.strokeStyle = stroke;
     ctx.lineWidth = weight;
     ctx.stroke(line);
   }

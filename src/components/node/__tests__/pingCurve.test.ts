@@ -40,6 +40,20 @@ describe("三网曲线", () => {
     expect(loss.stops[1].color).toBe("#ddaa00");
   });
 
+  it("单时段尖峰占满本时段，前后边界直接换色，阴影保持渐变", () => {
+    const samples = [bucket, bucket, { ...bucket, value: 260, loss: 20 }, bucket]
+      .map(b => curveSample(b, colors));
+    const points = samples.map(s => curveY(s, 260, 44));
+    for (const metric of ["latency", "loss"] as const) {
+      const { strokeStops, stops } = curvePath(samples, points, metric, 10, 44);
+      const normal = metric === "latency" ? "#118833" : "#008877";
+      const high = metric === "latency" ? "#cc0022" : "#bb2222";
+      expect(strokeStops.map(s => s.offset)).toEqual([0, .5, .5, .75, .75, 1]);
+      expect(strokeStops.map(s => s.color)).toEqual([normal, normal, high, high, normal, normal]);
+      expect(stops.map(s => s.offset)).toEqual([.125, .375, .625, .875]);
+    }
+  });
+
   it("全程零丢包时绘制正常档水平线，有丢包时连续连接零值", () => {
     const samples = [0, 0, 6, 0, 0, 4, 0, 0].map(loss => curveSample({ ...bucket, loss }, colors));
     const points = samples.map(s => curveY(s, 80, 36));
