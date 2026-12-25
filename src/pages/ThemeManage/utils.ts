@@ -204,6 +204,7 @@ export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
     trafficSpectrumColors: normalizeTrafficSpectrumColors(settings.trafficSpectrumColors),
     metricColors: normalizeCardMetricColors(settings.metricColors),
     showHomeOverview: settings.showHomeOverview,
+    visitorInfoCardEnabled: settings.visitorInfoCardEnabled,
     overviewCards: settings.overviewCards,
     overviewCardVisualMode: settings.overviewCardVisualMode,
     overviewMicroVisualMode: settings.overviewMicroVisualMode,

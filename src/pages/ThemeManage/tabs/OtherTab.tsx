@@ -122,6 +122,20 @@ export function OtherTab({
       </InstancePanel>
 
       <InstancePanel
+        kicker="首页"
+        title="访客信息"
+        aside={<Compass size={16} />}
+      >
+        <ToggleRow
+          field="visitorInfoCardEnabled"
+          title="访客信息卡片"
+          desc="在首页底部显示访客来源、IP 和浏览器，点击展开更多信息。开启后浏览器会请求第三方 IP 定位服务。"
+          checked={draft.visitorInfoCardEnabled}
+          onPatch={patch}
+        />
+      </InstancePanel>
+
+      <InstancePanel
         kicker="权限"
         title="访客权限"
         aside={<Compass size={16} />}

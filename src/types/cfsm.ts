@@ -622,6 +622,7 @@ export interface ThemeSettings {
   trafficSpectrumColors?: Partial<TrafficSpectrumColors>;
   metricColors?: Partial<Record<MetricColorKey, string>>;
   showHomeOverview?: boolean;
+  visitorInfoCardEnabled?: boolean;
   overviewCards?: OverviewCardId[];
   overviewCardVisualMode?: OverviewCardVisualMode;
   /** 首页易闲置指标卡（平均CPU/今日流量/活跃连接）微图呈现模式（已废弃全局单选，兼容旧配置）：动态真实数据(dynamic)、静态美化微图(static) */

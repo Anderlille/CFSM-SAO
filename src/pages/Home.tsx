@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SiteFooter } from "@/components/shell/SiteFooter";
+import { VisitorInfoCard } from "@/components/shell/VisitorInfoCard";
 import { NodeGrid } from "@/components/node/NodeGrid";
 import { FloatingControls } from "@/components/shell/FloatingControls";
 import { Spinner } from "@/components/ui/Spinner";
@@ -31,6 +32,7 @@ function HomeDashboard() {
     >
       {homeReady && <FloatingControls onExpandedChange={setControlsExpanded} />}
       <NodeGrid />
+      {themeSettings.isReady && themeSettings.visitorInfoCardEnabled && <VisitorInfoCard />}
       <SiteFooter />
     </div>
   );

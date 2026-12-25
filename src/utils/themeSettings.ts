@@ -492,6 +492,7 @@ export interface ResolvedThemeSettings {
   trafficSpectrumColors: TrafficSpectrumColors;
   metricColors: Record<MetricColorKey, string>;
   showHomeOverview: boolean;
+  visitorInfoCardEnabled: boolean;
   /** 首页顶部总览左侧小卡片列表（固定 6 个槽位） */
   overviewCards: OverviewCardId[];
   overviewCardVisualMode: OverviewCardVisualMode;
@@ -572,6 +573,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   trafficSpectrumColors: DEFAULT_TRAFFIC_SPECTRUM_COLORS,
   metricColors: DEFAULT_CARD_METRIC_COLORS,
   showHomeOverview: true,
+  visitorInfoCardEnabled: true,
   overviewCards: [...DEFAULT_OVERVIEW_CARDS],
   overviewCardVisualMode: "visual",
   overviewMicroVisualMode: "dynamic",
@@ -1122,6 +1124,7 @@ export function normalizeThemeSettings(
     trafficSpectrumColors: normalizeTrafficSpectrumColors(settings?.trafficSpectrumColors),
     metricColors: normalizeCardMetricColors(settings?.metricColors),
     showHomeOverview: enabledUnlessFalse(settings?.showHomeOverview),
+    visitorInfoCardEnabled: String(settings?.visitorInfoCardEnabled).toLowerCase() !== "false",
     overviewCards: normalizeOverviewCards(settings?.overviewCards ?? settings?.overviewCardOrder),
     overviewCardVisualMode: normalizeOverviewCardVisualMode(settings?.overviewCardVisualMode),
     overviewMicroVisualMode: normalizeOverviewMicroVisualMode(settings?.overviewMicroVisualMode),
