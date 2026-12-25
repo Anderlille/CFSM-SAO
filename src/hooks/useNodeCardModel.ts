@@ -160,9 +160,7 @@ export function useNodeCardModel(
     ) {
       return [];
     }
-    const windowMs = latencyWindowMs ?? (enableThreeNetCurve
-      ? sharedPingWindowMs(realPingLines, bucketNow, offlineSince)
-      : undefined);
+    const windowMs = latencyWindowMs ?? sharedPingWindowMs(realPingLines, bucketNow, offlineSince);
     return nodeMultiPingTaskIds.map((taskId) => {
       const loaded = realPingLines.find((line) => line.taskId === taskId);
       const line: HomepagePingLine =
@@ -191,7 +189,6 @@ export function useNodeCardModel(
     });
   }, [
     bucketNow,
-    enableThreeNetCurve,
     carrierNames,
     latencyWindowMs,
     multiPingActive,

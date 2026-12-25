@@ -28,7 +28,7 @@ import { barHatchGradient } from "./barHatch";
 import { formatBytes } from "@/utils/format";
 import { buildTrafficHeatSpectrum, speedRateColorFromBytes, speedRateTextColor } from "@/utils/metricTone";
 import { supportsFineHover } from "@/utils/mediaQuery";
-import { formatHealthBucketTooltip } from "./pingBucketText";
+import { formatHealthBucketTooltip, formatPingLatency, formatPingLoss } from "./pingBucketText";
 import { resolveTouchBucketIndex, TOUCH_BUCKET_HOLD_MS } from "./touchBucketPick";
 import { MultiPingStatus } from "./MultiPingStatus";
 import {
@@ -717,7 +717,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
       <CompactHealthItem
         icon={<Clock3 size={12} />}
         label="延迟"
-        value={ping.lastValue != null ? Math.round(ping.lastValue).toString() : emptyText}
+        value={ping.lastValue != null ? formatPingLatency(ping.lastValue) : emptyText}
         unit={ping.lastValue != null ? "ms" : undefined}
       >
         <CompactHealthBars buckets={pingBuckets} kind="latency" />
@@ -725,7 +725,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
       <CompactHealthItem
         icon={<Unplug size={12} />}
         label="丢包"
-        value={ping.loss != null ? ping.loss.toFixed(1) : emptyText}
+        value={ping.loss != null ? formatPingLoss(ping.loss, "average") : emptyText}
         unit={ping.loss != null ? "%" : undefined}
       >
         <CompactHealthBars buckets={pingBuckets} kind="loss" />

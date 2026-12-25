@@ -31,7 +31,7 @@ import {
   nodeDetailLinkLabels,
   pingEmptyLabels,
 } from "./nodeCardShared";
-import { formatHealthBucketTooltip } from "./pingBucketText";
+import { formatHealthBucketTooltip, formatPingLatency, formatPingLoss } from "./pingBucketText";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
 import type { NodeInfo, NodeMetrics, PingOverviewItem, PingOverviewBucket } from "@/types/cfsm";
 
@@ -450,7 +450,7 @@ const MiniHealth = memo(function MiniHealth({
           <strong className="mini-node-health-value tabular">
             {ping.lastValue != null ? (
               <>
-                {Math.round(ping.lastValue)}
+                {formatPingLatency(ping.lastValue)}
                 <small>ms</small>
               </>
             ) : (
@@ -469,7 +469,7 @@ const MiniHealth = memo(function MiniHealth({
           <strong className="mini-node-health-value tabular">
             {ping.loss != null ? (
               <>
-                {ping.loss.toFixed(1)}
+                {formatPingLoss(ping.loss, "average")}
                 <small>%</small>
               </>
             ) : (

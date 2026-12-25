@@ -508,7 +508,7 @@ function resolvePingWindowMs(
   return Math.min(MAX_PING_WINDOW_MS, Math.max(MIN_PING_WINDOW_MS, now - oldest));
 }
 
-/** 旧版 CFSM 未提供窗口长度时，曲线共用最早的样本起点，保证竖线指向同一时段。 */
+/** 旧版 CFSM 未提供窗口长度时，多线方格与曲线共用最早的样本起点。 */
 export function sharedPingWindowMs(
   lines: Pick<PingOverviewItem, "samples" | "emptyTimes">[],
   now: number,

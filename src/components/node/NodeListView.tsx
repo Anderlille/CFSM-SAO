@@ -15,7 +15,7 @@ import { LatencyBars } from "./LatencyBars";
 import { PingCurves } from "./PingCurves";
 import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { formatOsLabel, joinTagTitle, nodeDetailLinkLabels } from "./nodeCardShared";
-import { formatHealthBucketTooltip } from "./pingBucketText";
+import { formatHealthBucketTooltip, formatPingLatency } from "./pingBucketText";
 import type { PingOverviewTaskLoadState } from "@/types/cfsm";
 import { HOMEPAGE_PING_BUCKET_COUNT } from "@/hooks/usePingOverview";
 
@@ -46,25 +46,25 @@ export function formatListPingStatus(
   latency: number | null,
   state: ListPingState,
 ) {
-  const roundedLatency = latency == null ? null : Math.round(latency);
-  const value = roundedLatency == null ? null : `${roundedLatency} 毫秒`;
+  const latencyText = latency == null ? null : formatPingLatency(latency);
+  const value = latencyText == null ? null : `${latencyText} 毫秒`;
   if (value != null) {
     if (state === "error") {
       return {
-        visibleText: `${roundedLatency}`,
+        visibleText: `${latencyText}`,
         title: "首页 Ping 刷新失败，显示上次数据",
         ariaText: `${value}，首页 Ping 刷新失败，显示上次数据`,
       };
     }
     if (state === "pending") {
       return {
-        visibleText: `${roundedLatency}`,
+        visibleText: `${latencyText}`,
         title: "首页 Ping 正在刷新，显示上次数据",
         ariaText: `${value}，首页 Ping 正在刷新，显示上次数据`,
       };
     }
     return {
-      visibleText: `${roundedLatency}`,
+      visibleText: `${latencyText}`,
       title: `${value}`,
       ariaText: value,
     };

@@ -1,6 +1,15 @@
 import type { PingOverviewBucket } from "@/types/cfsm";
 import { trimFixed } from "@/utils/format";
 
+// 只格式化读数，分档与聚合始终使用原始数值。
+export function formatPingLatency(ms: number) {
+  return trimFixed(ms, 1);
+}
+
+export function formatPingLoss(percent: number, scope: "average" | "bucket") {
+  return scope === "average" ? percent.toFixed(1) : trimFixed(percent, 1);
+}
+
 function formatPingBucketWindow(bucket: PingOverviewBucket | null) {
   if (!bucket || bucket.startAt == null || bucket.endAt == null) {
     return null;
@@ -21,7 +30,7 @@ function formatPingBucketWindow(bucket: PingOverviewBucket | null) {
 
 function formatLatencyBucketSummary(bucket: PingOverviewBucket | null) {
   if (!bucket) return "—";
-  if (bucket.value != null) return `${trimFixed(bucket.value, 1)} ms`;
+  if (bucket.value != null) return `${formatPingLatency(bucket.value)} ms`;
   return bucket.total > 0 ? "失败" : "无样本";
 }
 
@@ -31,7 +40,7 @@ function formatLossBucketSummary(
 ) {
   if (!bucket) return "—";
   if (bucket.total <= 0 || bucket.loss == null) return "无样本";
-  return `${trimFixed(bucket.loss, 1)}%${separator}${bucket.lost}/${bucket.total}`;
+  return `${formatPingLoss(bucket.loss, "bucket")}%${separator}${bucket.lost}/${bucket.total}`;
 }
 
 export function formatHealthBucketTooltip(

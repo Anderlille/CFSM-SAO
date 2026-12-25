@@ -2,7 +2,8 @@ import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "
 import { Clock3 } from "lucide-react";
 import { useAppearance } from "@/hooks/useAppearance";
 import type { HomepagePingDisplayLine } from "@/types/cfsm";
-import { formatClockTime, trimFixed } from "@/utils/format";
+import { formatPingLatency, formatPingLoss } from "./pingBucketText";
+import { formatClockTime } from "@/utils/format";
 import { CanvasStrip, safeCanvasColor } from "./CanvasStrip";
 import { PingLineSwitcher } from "./PingLineSwitcher";
 import { curveFade, curvePath, curveSample, curveSplit, curveY, drawPingCurves, type CurveColors, type CurveSample } from "./pingCurve";
@@ -103,8 +104,8 @@ function readings(line: CurveLine, sample?: CurveSample) {
     : !sample && line.loadState === "error" ? "加载失败"
     : loss === 100 ? "不可达" : "无样本";
   return {
-    latency: latency == null ? empty : `${trimFixed(latency, 1)} ms`,
-    loss: loss == null ? "—" : `${sample ? trimFixed(loss, 1) : loss.toFixed(1)}%`,
+    latency: latency == null ? empty : `${formatPingLatency(latency)} ms`,
+    loss: loss == null ? "—" : `${formatPingLoss(loss, sample ? "bucket" : "average")}%`,
   };
 }
 

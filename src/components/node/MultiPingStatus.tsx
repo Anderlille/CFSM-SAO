@@ -9,7 +9,7 @@ import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { LatencyBars } from "./LatencyBars";
 import { PingLineSwitcher } from "./PingLineSwitcher";
 import { QualityBars } from "./QualityBars";
-import { formatHealthBucketTooltip } from "./pingBucketText";
+import { formatHealthBucketTooltip, formatPingLatency, formatPingLoss } from "./pingBucketText";
 
 /**
  * 架构设计规范（重要）：
@@ -47,7 +47,7 @@ const MultiPingMetricRow = memo(function MultiPingMetricRow({
         ? "加载失败"
         : line.lastValue == null
           ? "无样本"
-          : `${Math.round(line.lastValue)}ms`;
+          : `${formatPingLatency(line.lastValue)}ms`;
   const lossLabel =
     isLoading && line.loss == null
       ? "加载中"
@@ -55,7 +55,7 @@ const MultiPingMetricRow = memo(function MultiPingMetricRow({
         ? "加载失败"
         : line.loss == null
           ? "—"
-          : `${line.loss.toFixed(1)}%`;
+          : `${formatPingLoss(line.loss, "average")}%`;
   const hoveredBucket =
     hoveredIndex == null ? null : (line.buckets[hoveredIndex] ?? null);
   const tooltip = hoveredBucket
@@ -73,8 +73,8 @@ const MultiPingMetricRow = memo(function MultiPingMetricRow({
         : value == null
           ? "—"
           : metric === "latency"
-            ? Math.round(value)
-            : value.toFixed(1);
+            ? formatPingLatency(value)
+            : formatPingLoss(value, "average");
   return (
     <div
       className="multi-ping-metric-row"

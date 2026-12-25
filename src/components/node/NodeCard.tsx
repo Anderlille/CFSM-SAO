@@ -43,7 +43,7 @@ import {
 import { IpStackBadges } from "./IpStackBadges";
 import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { MultiPingStatus } from "./MultiPingStatus";
-import { formatHealthBucketTooltip } from "./pingBucketText";
+import { formatHealthBucketTooltip, formatPingLatency, formatPingLoss } from "./pingBucketText";
 import { clsx } from "clsx";
 import type { NodeInfo, NodeMetrics, PingOverviewBucket, PingOverviewItem, TrafficTrendSample } from "@/types/cfsm";
 import type { ByteRateDisplay } from "@/utils/format";
@@ -583,7 +583,7 @@ function NodeHealthSection({
           >
             {ping.lastValue != null ? (
               <>
-                {Math.round(ping.lastValue)}
+                {formatPingLatency(ping.lastValue)}
                 <span className="server-health-unit">ms</span>
               </>
             ) : (
@@ -626,7 +626,7 @@ function NodeHealthSection({
           >
             {ping.loss != null ? (
               <>
-                {ping.loss.toFixed(1)}
+                {formatPingLoss(ping.loss, "average")}
                 <span className="server-health-unit">%</span>
               </>
             ) : (

@@ -21,9 +21,9 @@ describe("node list ping status", () => {
 
   it("keeps a stale value visible but announces a failed refresh", () => {
     expect(formatListPingStatus(42.4, "error")).toEqual({
-      visibleText: "42",
+      visibleText: "42.4",
       title: "首页 Ping 刷新失败，显示上次数据",
-      ariaText: "42 毫秒，首页 Ping 刷新失败，显示上次数据",
+      ariaText: "42.4 毫秒，首页 Ping 刷新失败，显示上次数据",
     });
   });
 
