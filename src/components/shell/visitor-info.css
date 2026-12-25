@@ -12,14 +12,19 @@
   white-space: nowrap;
 }
 
-body.is-nav-controls-expanded .visitor-info-card[aria-expanded="false"] {
+body.is-nav-controls-expanded .visitor-info {
   visibility: hidden;
 }
 
-.visitor-info-card {
+.visitor-info {
   grid-column: 2;
   grid-row: 1;
   justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.visitor-info-card {
   display: flex;
   width: fit-content;
   max-width: 100%;
@@ -37,14 +42,31 @@ body.is-nav-controls-expanded .visitor-info-card[aria-expanded="false"] {
 }
 
 .visitor-info-card[aria-expanded="true"] {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  margin-bottom: 10px;
+  background: var(--bg-card);
+}
+
+/* 相对吸顶导航定位，详情不参与导航的网格排版。 */
+.visitor-info-details {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(360px, 100% - 24px);
+  padding: 14px 16px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--bg-card) 38%, transparent);
-  box-shadow: 0 10px 28px rgb(0 0 0 / 8%);
+  gap: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 16%);
+}
+
+.visitor-info-details .visitor-info-text {
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .visitor-info-item {
@@ -95,12 +117,12 @@ body.is-nav-controls-expanded .visitor-info-card[aria-expanded="false"] {
 }
 
 @media (max-width: 767px) {
-  .visitor-info-card[aria-expanded="false"] {
+  .visitor-info-card {
     gap: 8px;
     padding-inline: 6px;
   }
 
-  .visitor-info-card[aria-expanded="false"] .visitor-info-item:not(:first-child) span {
+  .visitor-info-card .visitor-info-item:not(:first-child) span {
     display: none;
   }
 }
