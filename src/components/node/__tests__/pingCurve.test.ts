@@ -40,13 +40,13 @@ describe("三网曲线", () => {
     expect(loss.stops[1].color).toBe("#ddaa00");
   });
 
-  it("仅全程零丢包时隐藏，有丢包时零值按正常档颜色连续绘制", () => {
+  it("全程零丢包时绘制正常档水平线，有丢包时连续连接零值", () => {
     const samples = [0, 0, 6, 0, 0, 4, 0, 0].map(loss => curveSample({ ...bucket, loss }, colors));
     const points = samples.map(s => curveY(s, 80, 36));
     const flat = curvePath(samples.slice(0, 2), points.slice(0, 2), "loss", 10, 36);
-    expect(flat.line).toBe("");
-    expect(flat.area).toBe("");
-    expect(points[0].loss).not.toBeNull();
+    expect(flat.line).toMatch(/^M0 .*H20$/);
+    expect(flat.stops.map(stop => stop.color)).toEqual(["#008877", "#008877"]);
+    expect(points[0].loss).toEqual(points[1].loss);
     const peaks = curvePath(samples, points, "loss", 10, 36);
     expect(peaks.stops[1]).toEqual({ offset: 1.5 / 8, color: "#008877" });
     expect(peaks.stops[3]).toEqual({ offset: 3.5 / 8, color: "#008877" });
@@ -54,6 +54,13 @@ describe("三网曲线", () => {
     expect(peaks.line.match(/C/g)).toHaveLength(7);
     expect(peaks.line).toMatch(/^M0 .*H80$/);
     expect(curvePath(samples, points, "latency", 10, 25).line).not.toBe("");
+  });
+
+  it("零丢包线在缺样和离线时断开", () => {
+    const samples = [bucket, { ...bucket, total: 0 }, bucket, { ...bucket, offline: true }, bucket]
+      .map(b => curveSample(b, colors));
+    const points = samples.map(s => curveY(s, 80, 36));
+    expect(curvePath(samples, points, "loss", 10, 36).line.match(/M/g)).toHaveLength(3);
   });
 
   it("旧设置默认保留光柱，独立保存曲线开关", () => {

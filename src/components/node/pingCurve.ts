@@ -48,10 +48,6 @@ export function curvePath(
   const stops: { offset: number; color: string }[] = [];
   let line = "";
   let area = "";
-  // 按单条线路的整个可见窗口判断，零值仍参与读数和分档连线。
-  if (metric === "loss" && !samples.some(sample => (sample.loss ?? 0) > 0)) {
-    return { line, area, stops };
-  }
   let start = 0;
   let run = "";
   points.forEach((point, index) => {
