@@ -147,9 +147,9 @@ export function PingCurves({ uuid, lines, colors, density = "large" }: {
     <div className="ping-curves" data-density={density} role="group"
       aria-label={lines.length === 1 ? "单线延迟与丢包曲线" : "三网延迟与丢包曲线"}>
       <div className="ping-curve-header tabular" data-active={active != null}>
-        <Clock3 size={12} />{density === "list" && active == null ? lines[0]?.taskName : period}
-        <span><MetricIcon metric="latency" />{active == null ? "最新延迟" : "时段延迟"}</span>
-        <span><MetricIcon metric="loss" />{active == null ? "平均丢包" : "时段丢包"}</span>
+        <div className="ping-curve-period"><Clock3 size={12} />{density === "list" && active == null ? lines[0]?.taskName : period}</div>
+        <span>{active == null ? "最新延迟" : "时段延迟"}</span>
+        <span>{active == null ? "平均丢包" : "时段丢包"}</span>
       </div>
       {lines.map((line, slot) => {
         const samples = rows[slot];
@@ -159,9 +159,11 @@ export function PingCurves({ uuid, lines, colors, density = "large" }: {
         return (
           <div key={slot} className="ping-curve-lane">
             <div className="ping-curve-head">
-              {uuid ? <PingLineSwitcher uuid={uuid} slot={slot} taskName={line.taskName} />
-                : <span className="multi-ping-name">{line.taskName}</span>}
-              {line.loadState === "error" && line.lastValue != null && <small>上次数据</small>}
+              <div className="ping-curve-source">
+                {uuid ? <PingLineSwitcher uuid={uuid} slot={slot} taskName={line.taskName} />
+                  : <span className="multi-ping-name">{line.taskName}</span>}
+                {line.loadState === "error" && line.lastValue != null && <small>上次数据</small>}
+              </div>
               <span className="multi-ping-value tabular"><MetricIcon metric="latency" />{value.latency}</span>
               <span className="multi-ping-value tabular"><MetricIcon metric="loss" />{value.loss}</span>
             </div>

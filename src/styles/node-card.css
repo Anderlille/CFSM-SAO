@@ -576,6 +576,7 @@
 }
 
 .ping-curves {
+  --lane-padding: 9px;
   display: grid;
   min-width: 0;
   gap: 7px;
@@ -584,6 +585,8 @@
 
 .ping-curve-header,
 .ping-curve-head,
+.ping-curve-source,
+.ping-curve-period,
 .ping-curve-header span,
 .ping-curve-head .multi-ping-value {
   display: flex;
@@ -602,18 +605,45 @@
   color: var(--text-primary);
 }
 
-.ping-curve-header span:first-of-type {
-  margin-left: auto;
+.ping-curve-header span {
+  font-size: 10px;
+  white-space: nowrap;
 }
 
-.ping-curve-header span + span,
-.ping-curve-head .multi-ping-value + .multi-ping-value {
-  margin-left: 9px;
+.ping-curves[data-density="mini"] .ping-curve-header span {
+  font-size: 9px;
+}
+
+/* 表头与每条线路共用两列，读数位数变化时仍按列居中。 */
+.ping-curves:not([data-density="list"]) {
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  column-gap: 14px;
+}
+
+.ping-curves:not([data-density="list"]) :is(.ping-curve-header, .ping-curve-lane, .ping-curve-head) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+
+.ping-curves:not([data-density="list"]) .ping-curve-header {
+  padding-right: calc(var(--lane-padding) + 1px);
+}
+
+.ping-curve-header span,
+.ping-curve-head .multi-ping-value {
+  justify-content: center;
+}
+
+.ping-curve-period {
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .ping-curve-lane {
   min-width: 0;
-  padding: 6px 9px;
+  padding: 6px var(--lane-padding);
   background: color-mix(in srgb, var(--text-primary) 3%, transparent);
   border: 1px solid var(--hairline);
   border-radius: 9px;
@@ -635,6 +665,7 @@
 :root[data-appearance="dark"] .ping-curves .ping-icon-loss { color: #c084fc; }
 
 .ping-curve-track {
+  grid-column: 1 / -1;
   position: relative;
   cursor: crosshair;
   touch-action: pan-y pinch-zoom;
@@ -672,16 +703,16 @@
 }
 
 .ping-curves:not([data-density="large"]) {
-  gap: 4px;
+  --lane-padding: 6px;
+  row-gap: 4px;
 }
 
 .ping-curves:not([data-density="large"]) .ping-curve-lane {
-  padding: 4px 6px;
+  padding: 4px var(--lane-padding);
 }
 
 .ping-curves[data-density="mini"] .ping-curve-header {
   font-size: 10px;
-  gap: 3px;
 }
 
 .ping-curves[data-density="list"] {
@@ -696,7 +727,7 @@
   background: transparent;
 }
 
-.ping-curves[data-density="list"] .ping-curve-header {
+.ping-curves[data-density="list"] .ping-curve-period {
   display: block;
   overflow: hidden;
   white-space: nowrap;
@@ -705,10 +736,12 @@
 
 .ping-curves[data-density="list"] .ping-curve-head {
   justify-content: center;
+  gap: 14px;
 }
 
-.ping-curves[data-density="list"] .ping-curve-header > *,
-.ping-curves[data-density="list"] .multi-ping-name,
+.ping-curves[data-density="list"] .ping-curve-header > span,
+.ping-curves[data-density="list"] .ping-curve-period svg,
+.ping-curves[data-density="list"] .ping-curve-source,
 .ping-curves[data-density="list"] .ping-curve-head svg {
   display: none;
 }
