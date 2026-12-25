@@ -216,7 +216,7 @@ export function SpringScene({ options, preview, compact }: {
   options: SeasonalOptions; preview: boolean; compact: boolean;
 }) {
   const rain = useRef<HTMLCanvasElement>(null);
-  const edge = useRef<HTMLCanvasElement>(null);
+  const spray = useRef<HTMLDivElement>(null);
   // 共用冬季的空滚动槽补偿，内容区宽度不变。
   useLayoutEffect(() => {
     if (preview) return;
@@ -232,8 +232,8 @@ export function SpringScene({ options, preview, compact }: {
   }, [preview]);
   const { density, speed, cards, interactive, opacity } = options;
   useEffect(() => {
-    if (rain.current && edge.current) {
-      return mountRain(rain.current, edge.current, {density, speed, cards, interactive}, compact);
+    if (rain.current && spray.current) {
+      return mountRain(rain.current, spray.current, {density, speed, cards, interactive}, compact);
     }
   }, [density, speed, cards, interactive, compact]);
   const style = { opacity: opacity/100, "--spring-rate": 45/Math.max(speed,1) } as CSSProperties;
@@ -243,8 +243,8 @@ export function SpringScene({ options, preview, compact }: {
       {options.bottom && <Shore compact={compact}/>}
       <canvas ref={rain}/>
     </div>
+    <div className="spring-spray" ref={spray} aria-hidden="true" />
     <div className="spring-overlay" style={style} data-playing={!!speed} aria-hidden="true">
-      <canvas ref={edge}/>
       {options.top && <Willow compact={compact}/>}
     </div>
   </>;

@@ -75,10 +75,11 @@ describe("seasonal settings", () => {
     expect(snowCount(false,100,true)).toBe(15);
     expect(snowCount(false,0,false)).toBe(0);
   });
-  it("regrows cleared snow over 90 seconds without exceeding 6px", () => {
-    expect(snowHeight(90,0)).toBe(6);
-    expect(snowHeight(90,90)).toBe(0);
-    expect(snowHeight(135,90)).toBe(3);
-    expect(snowHeight(999,90)).toBe(6);
+  it("grows the winter snow ridge to full height over 45 seconds without exceeding 6px", () => {
+    expect(snowHeight(22.5,0)).toBe(3);
+    expect(snowHeight(45,0)).toBe(6);
+    expect(snowHeight(45,45)).toBe(0);
+    expect(snowHeight(67.5,45)).toBe(3);
+    expect(snowHeight(999,45)).toBe(6);
   });
 });

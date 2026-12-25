@@ -50,7 +50,7 @@ export function SeasonTab({ options, onChange }: { options: SeasonalOptions; onC
         </div>
       </div>
     </InstancePanel>
-    <InstancePanel title="动画与装饰" kicker="细节" description={current === "autumn" ? "枫叶偶尔停在卡片上沿，稍后随风飘走。轻划底景可扬起落叶。" : current === "summer" ? "白昼海鸥掠过，夜晚浪尖泛蓝。轻划底部海面可激起涟漪。" : current === "spring" ? "细雨与柳叶随风飘落，卡片顶部偶尔溅起水花。每隔 30～50 秒，燕子从留白处掠过。" : "冬季积雪约 90 秒成形。12 月 20 至 26 日，开启顶部和节日装饰后，松枝上会亮起彩灯。"}>
+    <InstancePanel title="动画与装饰" kicker="细节" description={current === "autumn" ? "枫叶偶尔停在卡片上沿，稍后随风飘走。轻划底景可扬起落叶。" : current === "summer" ? "白昼海鸥掠过，夜晚浪尖泛蓝。轻划底部海面可激起涟漪。" : current === "spring" ? "细雨与柳叶随风飘落，卡片顶部偶尔溅起水花。每隔 30～50 秒，燕子从留白处掠过。" : "冬季积雪约 45 秒成形。12 月 20 至 26 日，开启顶部和节日装饰后，松枝上会亮起彩灯。"}>
       <div className="grid gap-4">
         <div className="grid grid-cols-3 gap-3">
           {presets.map(([label,density,speed,opacity])=><button key={label} type="button" className={button}

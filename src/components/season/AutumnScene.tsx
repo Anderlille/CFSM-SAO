@@ -68,7 +68,7 @@ function Valley({small}:{small:boolean}) {
 
 export function AutumnScene({options,preview,compact}:{options:SeasonalOptions;preview:boolean;compact:boolean}) {
   const back=useRef<HTMLCanvasElement>(null);
-  const front=useRef<HTMLCanvasElement>(null);
+  const leaves=useRef<HTMLDivElement>(null);
   const {speed,cards,top,bottom,density,opacity,autumnInteractive}=options;
   useLayoutEffect(()=>{
     if(preview) return;
@@ -78,12 +78,13 @@ export function AutumnScene({options,preview,compact}:{options:SeasonalOptions;p
       html.style.setProperty("--winter-gutter",gutter+"px");
       html.classList.add("winter-viewport");
     }
-    const sky=front.current?.parentElement;
-    const scroll=()=>sky?.style.setProperty("--rise",-Math.min(scrollY,150)+"px");
+    const parallax=leaves.current?.parentElement;
+    const scroll=()=>parallax?.style.setProperty("--rise",-Math.min(scrollY,150)+"px");
     scroll();
     window.addEventListener("scroll",scroll,{passive:true});
     return ()=>{
       window.removeEventListener("scroll",scroll);
+      parallax?.style.removeProperty("--rise");
       if(gutter>0){
         html.classList.remove("winter-viewport");
         html.style.removeProperty("--winter-gutter");
@@ -91,7 +92,7 @@ export function AutumnScene({options,preview,compact}:{options:SeasonalOptions;p
     };
   },[preview]);
   useEffect(()=>{
-    if(back.current && front.current) return mountAutumn(back.current,front.current,compact,{speed,density,cards,bottom,autumnInteractive});
+    if(back.current && leaves.current) return mountAutumn(back.current,leaves.current,compact,{speed,density,cards,bottom,autumnInteractive});
   },[compact,speed,density,cards,bottom,autumnInteractive]);
   const style={opacity:opacity/100,"--branch-time":315/Math.max(speed,1)+"s"} as CSSProperties;
   return <>
@@ -99,9 +100,9 @@ export function AutumnScene({options,preview,compact}:{options:SeasonalOptions;p
       {bottom && <Valley small={compact}/>}
       <canvas ref={back}/>
     </div>
+    <div className="autumn-leaves" ref={leaves} aria-hidden="true" />
     <div className="autumn-overlay" data-playing={!!speed} aria-hidden="true" style={style}>
       {top && <><div className="autumn-disc"/><Branch small={compact}/></>}
-      <canvas ref={front}/>
     </div>
   </>;
 }

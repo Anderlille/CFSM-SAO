@@ -8,17 +8,20 @@ type Splash = {
 const fallTime = .18;
 const sprayTime = .4;
 const between = (a: number, b: number) => a + Math.random() * (b-a);
+// 雨丝与水花在卡片上沿以上约 32px 内活动，窄条画布随文档滚动并贴到目标卡片上方。
+const sprayPad = 32;
+const sprayHeight = 36;
 
 export function rainCount(compact: boolean, density: number, slow: boolean) {
   const max = compact ? 12 : 30;
   return Math.round(max * Math.min(1, density / 60) / (slow ? 2 : 1));
 }
 
-export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, settings: RainSettings, compact: boolean) {
-  const sky = canvas.getContext("2d"), rim = edge.getContext("2d");
-  const host = canvas.parentElement, overlay = edge.parentElement;
-  const root = host?.parentElement;
-  if (!sky || !rim || !host || !overlay || !root) return;
+export function mountRain(canvas: HTMLCanvasElement, sprayLayer: HTMLElement, settings: RainSettings, compact: boolean) {
+  const sky = canvas.getContext("2d");
+  const host = canvas.parentElement, root = host?.parentElement;
+  const overlay = root?.querySelector<HTMLElement>(".spring-overlay") ?? null;
+  if (!sky || !host || !root) return;
   const preview = root.classList.contains("season-preview");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const {speed, density, cards, interactive} = settings;
@@ -35,6 +38,38 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
   let slowFrames = 0, slow = false;
   let splash: Splash | undefined;
   let ripple: {x: number; y: number; start: number} | undefined;
+  let strip: HTMLCanvasElement | null = null, rim: CanvasRenderingContext2D | null = null;
+
+  function clearSpray() {
+    if (!strip) return;
+    rim?.clearRect(0, 0, width, sprayHeight);
+    strip.style.display = "none";
+  }
+  // top 为目标卡片上沿在文档层内的纵坐标；窄条画布盖住卡片上沿以上 sprayPad 像素并向下留出边线。
+  function sprayCanvas(top: number) {
+    if (!strip) {
+      strip = document.createElement("canvas");
+      strip.setAttribute("aria-hidden", "true");
+      sprayLayer.appendChild(strip);
+    }
+    if (!strip.isConnected) sprayLayer.appendChild(strip);
+    if (!rim) rim = strip.getContext("2d");
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const bufferWidth = Math.max(1, Math.round(width * dpr));
+    const bufferHeight = Math.max(1, Math.round(sprayHeight * dpr));
+    if (strip.width !== bufferWidth || strip.height !== bufferHeight) {
+      strip.width = bufferWidth;
+      strip.height = bufferHeight;
+    }
+    strip.style.display = "";
+    strip.style.left = "0px";
+    strip.style.top = (top - sprayPad) + "px";
+    strip.style.width = width + "px";
+    strip.style.height = sprayHeight + "px";
+    rim!.setTransform(bufferWidth / width, 0, 0, bufferHeight / sprayHeight, 0, 0);
+    rim!.clearRect(0, 0, width, sprayHeight);
+    return rim!;
+  }
 
   function drawWeather(ctx: CanvasRenderingContext2D, age: number, still: boolean) {
     const dark = document.documentElement.dataset.appearance === "dark";
@@ -102,7 +137,7 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
     }
   }
 
-  function drawSpray(ctx: CanvasRenderingContext2D) {
+  function drawSpray() {
     if (cards && seconds >= nextSplash) {
       const targets = Array.from(root!.querySelectorAll("article.server-card,article.compact-node-card,article.mini-node-card,.sample-card"))
         .filter(el => {
@@ -121,16 +156,19 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
       }
       nextSplash = seconds + between(3.5,7);
     }
-    if (!splash) return;
+    if (!splash) { clearSpray(); return; }
     const elapsed = seconds-splash.start;
     if (elapsed >= fallTime+sprayTime || !splash.target.isConnected) {
       splash = undefined;
+      clearSpray();
       return;
     }
-    const box = splash.target.getBoundingClientRect(), bounds = edge.getBoundingClientRect();
+    const box = splash.target.getBoundingClientRect(), bounds = sprayLayer.getBoundingClientRect();
+    if (!box.width) { clearSpray(); return; }
+    // 水花画在贴住目标卡片上沿的窄条画布上；滚动时由浏览器随文档一起带走。
+    const ctx = sprayCanvas(box.top - bounds.top);
     const x = box.left - bounds.left + box.width*splash.offset;
-    const y = box.top - bounds.top;
-    if (y<0 || y>height || !box.width) return;
+    const y = sprayPad;
     ctx.save();
     ctx.strokeStyle = ctx.fillStyle = document.documentElement.dataset.appearance === "dark" ? "#9bcfc8" : "#538e92";
     ctx.lineCap = "round";
@@ -169,9 +207,8 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
     if (still || !paint || now-paint >= 32) {
       paint = now;
       sky!.clearRect(0,0,width,height);
-      rim!.clearRect(0,0,width,height);
       drawWeather(sky!,seconds*speed/45,still);
-      if (!still) drawSpray(rim!);
+      if (still) clearSpray(); else drawSpray();
       if (!still && ripple) {
         const t = seconds-ripple.start;
         if (t>=1) ripple=undefined;
@@ -190,7 +227,8 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
     cancelAnimationFrame(frame);
     const paused = document.hidden || !active;
     host!.toggleAttribute("data-paused",paused);
-    overlay!.toggleAttribute("data-paused",paused);
+    overlay?.toggleAttribute("data-paused",paused);
+    if (paused || reduced.matches || !speed) clearSpray();
     last=performance.now();
     paint=0;
     if (!paused) frame=requestAnimationFrame(draw);
@@ -200,11 +238,10 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
     height=canvas.clientHeight;
     if (!width || !height) return;
     const dpr=Math.min(2,devicePixelRatio || 1);
-    for (const layer of [canvas,edge]) {
-      layer.width=Math.round(width*dpr);
-      layer.height=Math.round(height*dpr);
-      layer.getContext("2d")?.setTransform(layer.width/width,0,0,layer.height/height,0,0);
-    }
+    canvas.width=Math.round(width*dpr);
+    canvas.height=Math.round(height*dpr);
+    sky.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+    clearSpray();
     sync();
   });
   const visible = new IntersectionObserver(([entry]) => {active=entry.isIntersecting;sync()});
@@ -214,7 +251,7 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
   resize.observe(canvas);
   const events = new AbortController();
   const passive = {passive:true,signal:events.signal};
-  const scroll = () => overlay.style.setProperty("--willow-y",-Math.min(140,Math.max(0,window.scrollY))+"px");
+  const scroll = () => overlay?.style.setProperty("--willow-y",-Math.min(140,Math.max(0,window.scrollY))+"px");
   if (!preview) {
     scroll();
     window.addEventListener("scroll",scroll,passive);
@@ -232,5 +269,6 @@ export function mountRain(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, se
     visible.disconnect();
     resize.disconnect();
     appearance.disconnect();
+    strip?.remove();
   };
 }

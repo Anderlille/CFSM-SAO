@@ -21,7 +21,8 @@ export function snowCount(mobile: boolean, density: number, slow: boolean) {
 }
 
 export function snowHeight(time: number, start: number) {
-  return Math.min(6, Math.max(0, time - start) / 15);
+  // 冬季雪脊增长速度单独加快：从 90 秒长满 6px 调整为约 45 秒长满 6px。
+  return Math.min(6, Math.max(0, time - start) / 7.5);
 }
 
 const brushRadius = 15;

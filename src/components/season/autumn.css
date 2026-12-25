@@ -13,14 +13,16 @@
   position:fixed; inset:calc(57px + env(safe-area-inset-top,0px)) 0 0;
   pointer-events:none; overflow:hidden; z-index:4;
 }
+/* 停在卡片上沿的落叶：随文档滚动的窄条画布，避免固定层在惯性滚动时脱节。 */
+.autumn-leaves { position:absolute; inset:0; z-index:4; pointer-events:none; }
+.autumn-leaves canvas { position:absolute; left:0; top:0; display:block; pointer-events:none; }
 .autumn-shore {
   position:absolute; inset:auto 0 0; height:80px;
 }
 .autumn-ridges {
   mask-image:linear-gradient(transparent,#000b 22%,#000 47%);
 }
-.autumn-shore svg,.autumn-scene canvas,.autumn-overlay canvas { position:absolute; inset:0; }
-.autumn-overlay canvas { width:100%;height:100% }
+.autumn-shore svg,.autumn-scene canvas { position:absolute; inset:0; }
 .autumn-shore .autumn-home { left:auto }
 .maple-branch,.autumn-disc { position:absolute;top:var(--rise,0px) }
 .maple-branch {

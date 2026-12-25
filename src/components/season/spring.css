@@ -37,7 +37,10 @@
   --mist: .16;
 }
 .spring-overlay { z-index: 4; }
-.spring-overlay *, .spring-scene * { pointer-events:none; }
+.spring-overlay *, .spring-spray *, .spring-scene * { pointer-events:none; }
+/* 击打卡片上沿的雨滴水花：随文档滚动的窄条画布，避免固定层在惯性滚动时脱节。 */
+.spring-spray { position:absolute; inset:0; z-index:4; pointer-events:none; }
+.spring-spray canvas { position:absolute; left:0; top:0; display:block; pointer-events:none; }
 .spring-sky {
   position:absolute;
   inset:0 0 auto;
@@ -45,7 +48,7 @@
   background:linear-gradient(#bfe3da,transparent);
   opacity:var(--mist);
 }
-.spring-overlay canvas, .spring-scene canvas {
+.spring-scene canvas {
   position:absolute;
   inset:0;
   width:100%;
