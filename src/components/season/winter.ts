@@ -320,7 +320,8 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
       measure();
       lastEdge = time;
     }
-    if (options.cards && (dirty || updateEdge)) {
+    // 手机端雪脊与前景飘雪保持原来的约 30 次/秒重绘节奏；桌面端仍在变化或每 150ms 时重绘。
+    if (options.cards && (dirty || updateEdge || (mobile.matches && lastDraw === time))) {
       for (const bank of visible.values()) drawBank(bank);
     }
     if (dirty || debris.length || (mobile.matches && lastDraw === time)) drawFront(rim!);
