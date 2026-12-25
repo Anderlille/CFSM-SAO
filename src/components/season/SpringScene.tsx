@@ -59,12 +59,16 @@ function DesktopWillow() {
     if (!el || !main) return;
     const fit = () => {
       const bounds = el.getBoundingClientRect();
+      // 柳枝整体下移后仍按原位置参与避让计算，保证枝叶长度与原先完全一致。
+      const drop = parseFloat(getComputedStyle(el).getPropertyValue("--deco-drop")) || 0;
+      const top = bounds.top - drop;
+      const bottom = bounds.bottom - drop;
       const obstacles = Array.from(main.querySelectorAll("button, a, [role=button], article, .home-sort"))
         .map(node => node.getBoundingClientRect())
-        .filter(r => r.width && r.height && r.right > bounds.left && r.bottom > bounds.top && r.top < bounds.bottom);
+        .filter(r => r.width && r.height && r.right > bounds.left && r.bottom > top && r.top < bottom);
       el.querySelectorAll<SVGGElement>(".willow-length").forEach((g,i) => {
         const {x,y,bend} = boughs[i];
-        const start = bounds.top+y;
+        const start = top+y;
         let scale = 1;
         for (const r of obstacles) {
           const reach = i === 3 ? 42 : 54;

@@ -65,14 +65,15 @@
   background: linear-gradient(#9fd8f22e,transparent 240px);
 }
 .summer-sky {
+  --deco-drop:42px;
   position:fixed;
   inset:calc(57px + env(safe-area-inset-top,0px)) 0 auto;
-  height:135px;
+  height:180px;
   overflow:hidden;
   pointer-events:none;
-  z-index:4;
+  z-index:15;
 }
-.summer-sky svg {position:absolute; top:var(--rise,0px)}
+.summer-sky svg {position:absolute; top:calc(var(--rise,0px) + var(--deco-drop,0px))}
 .summer-palm {right:0; width:220px; transform-origin:100% 0; animation:palm calc(6s * var(--rate)) ease-in-out infinite alternate}
 .summer-palm > g > g:nth-child(1) {fill:#79b3a3}
 .summer-palm > g > g:nth-child(2) {fill:#609e86}
@@ -102,7 +103,7 @@
   .summer-shore {--sand:#526c81;--shade:#40586b;background:linear-gradient(transparent,#25445b80)}
   .summer-beach [fill="var(--hut7)"] {filter:drop-shadow(0 0 3px #ffc362)}
 }
-.season-preview .summer-sky {position:absolute;inset:0 0 auto}
+.season-preview .summer-sky {position:absolute;inset:0 0 auto;--deco-drop:0px;height:135px}
 @media(max-width:767px) {
   .summer-palm {width:100px}
   .summer-disc {right:108px}

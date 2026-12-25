@@ -36,7 +36,7 @@
   --window: #ffcf8d;
   --mist: .16;
 }
-.spring-overlay { z-index: 4; }
+.spring-overlay { z-index: 15; }
 .spring-overlay *, .spring-spray *, .spring-scene * { pointer-events:none; }
 /* 击打卡片上沿的雨滴水花：随文档滚动的窄条画布，避免固定层在惯性滚动时脱节。 */
 .spring-spray { position:absolute; inset:0; z-index:4; pointer-events:none; }
@@ -55,8 +55,9 @@
   height:100%;
 }
 .spring-willow {
+  --deco-drop:42px;
   position:absolute;
-  top:var(--willow-y,0px);
+  top:calc(var(--willow-y,0px) + var(--deco-drop));
   right:0;
   width:136px;
   fill:var(--twig);
@@ -114,7 +115,7 @@
 }
 .season-preview :is(.season-scene.spring-scene,.spring-overlay) {position:absolute; inset:0;}
 .season-preview .spring-shore {height:48px}
-.season-preview .spring-willow {width:45px}
+.season-preview .spring-willow {width:45px; --deco-drop:0px}
 :is(.spring-scene,.spring-overlay):is([data-paused],[data-playing="false"]) * {
   animation-play-state:paused;
 }

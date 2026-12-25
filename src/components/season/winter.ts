@@ -65,6 +65,7 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
   const rim = edge.getContext("2d");
   const root = canvas.parentElement?.parentElement;
   if (!sky || !rim || !root) return;
+  const canopy = root.querySelector<HTMLElement>(".winter-canopy");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const mobile = matchMedia("(max-width: 767px)");
   const flakes = Array.from({ length: 30 }, (_, i) => ({
@@ -341,7 +342,7 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
     handle = 0;
     pointer = null;
     debris.length = 0;
-    root?.querySelectorAll<HTMLElement>(".winter-overlay,.winter-scene").forEach(el => {
+    root?.querySelectorAll<HTMLElement>(".winter-overlay,.winter-canopy,.winter-scene").forEach(el => {
       el.toggleAttribute("data-paused", document.hidden || !active);
     });
     refresh();
@@ -426,7 +427,7 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
   }
   function onScroll() {
     // 松枝仍做视差；雪脊画布位于文档流内，由浏览器随页面原生滚动，无需在滚动事件里重算位置。
-    if (!preview) edge.parentElement?.style.setProperty("--pine-y", -Math.min(80, Math.max(0,window.scrollY))+"px");
+    if (!preview) canopy?.style.setProperty("--pine-y", -Math.min(80, Math.max(0,window.scrollY))+"px");
   }
   onScroll();
   window.addEventListener("scroll", onScroll, { ...passive, capture:true });

@@ -108,7 +108,7 @@ export function WinterScene({ options, preview, lights }: {
     <div className="winter-banks" ref={ridgeline} aria-hidden="true" />
     <div className="winter-overlay" aria-hidden="true">
       <canvas ref={edge} />
-      {options.top && <Pine lights={lights}/>}
     </div>
+    {options.top && <div className="winter-canopy" aria-hidden="true"><Pine lights={lights}/></div>}
   </>;
 }

@@ -11,7 +11,7 @@
 .autumn-overlay {
   --bark:#80452e; --leaf0:#b93829; --leaf1:#e9972c; --leaf2:#eab744; --leaf3:#df612e;
   position:fixed; inset:calc(57px + env(safe-area-inset-top,0px)) 0 0;
-  pointer-events:none; overflow:hidden; z-index:4;
+  pointer-events:none; overflow:hidden; z-index:15;
 }
 /* 停在卡片上沿的落叶：随文档滚动的窄条画布，避免固定层在惯性滚动时脱节。 */
 .autumn-leaves { position:absolute; inset:0; z-index:4; pointer-events:none; }
@@ -24,7 +24,7 @@
 }
 .autumn-shore svg,.autumn-scene canvas { position:absolute; inset:0; }
 .autumn-shore .autumn-home { left:auto }
-.maple-branch,.autumn-disc { position:absolute;top:var(--rise,0px) }
+.maple-branch,.autumn-disc { --deco-drop:42px; position:absolute;top:calc(var(--rise,0px) + var(--deco-drop)) }
 .maple-branch {
   width:220px;right:0;transform-origin:100% 0;
   animation:maple-sway var(--branch-time) ease-in-out infinite alternate;
@@ -49,6 +49,7 @@
   .autumn-disc {background:#ffedc4;box-shadow:0 0 14px #ffe5ae73}
 }
 .season-preview .autumn-overlay {position:absolute;inset:0}
+.season-preview .maple-branch, .season-preview .autumn-disc { --deco-drop:0px }
 .season-preview .autumn-shore {height:56px}
 .season-preview .maple-branch {width:110px}
 .season-preview .autumn-disc {right:108px}
