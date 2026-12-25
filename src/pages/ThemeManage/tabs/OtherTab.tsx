@@ -1,4 +1,4 @@
-import { LayoutTemplate, Compass, Sparkles, Bookmark } from "lucide-react";
+import { LayoutTemplate, Compass, Bookmark } from "lucide-react";
 import { InstancePanel } from "@/components/instance/InstancePanel";
 import { APPEARANCE_OPTIONS } from "../constants";
 import { ToggleRow } from "../components/SettingControls";
@@ -102,22 +102,6 @@ export function OtherTab({
               }}
             />
           </div>
-        </div>
-      </InstancePanel>
-
-      <InstancePanel
-        kicker="特效"
-        title="季节限定"
-        aside={<Sparkles size={16} />}
-      >
-        <div className="grid gap-3">
-          <ToggleRow
-            field="enableSeasonalSnow"
-            title="季节限定（冬夜落雪 · 仅深色）"
-            desc="开启后仅在深色模式首页背景飘落纯白点阵雪花动效，营造静谧冬夜浪漫氛围；浅色模式自动隐藏保持清爽通透。"
-            checked={draft.enableSeasonalSnow}
-            onPatch={patch}
-          />
         </div>
       </InstancePanel>
 

@@ -1,0 +1,19 @@
+/* 首页独立背景层，不进入导航、浮层或监控图表的点击区域。 */
+
+[data-palette]:has(> .season-scene), .season-preview { isolation: isolate; }
+.season-scene[data-playing="false"] * { animation-play-state: paused !important; }
+.season-scene {
+  position: fixed;
+  inset: calc(56px + env(safe-area-inset-top, 0px)) 0 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+.season-scene canvas { width:100%; height:100%; display:block; }
+.season-preview { position:relative; border-radius:15px; overflow:hidden; background:var(--bg-0); border:1px solid var(--border); }
+.season-preview .season-scene { position:absolute; inset:0; }
+.season-sample { padding:23px 16px 54px; max-width:320px; margin:auto; }
+.sample-card { position:relative; overflow:hidden; background:var(--surface-a); border:1px solid var(--border); border-radius:14px; padding:16px; }
+@media (prefers-reduced-motion: reduce) {
+  .season-scene * { animation:none !important; }
+}

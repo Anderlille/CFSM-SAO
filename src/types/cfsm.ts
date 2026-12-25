@@ -662,7 +662,8 @@ export interface ThemeSettings {
   enableHomeSort?: boolean;
   homeSortField?: "default" | "name" | "uptime" | "speed" | "traffic" | "price";
   homeSortDirection?: "asc" | "desc";
-  /** 季节限定开关：开启后全站飘落点阵雪花动效。 */
+  seasonal?: Partial<import("@/utils/seasons").SeasonalOptions>;
+  /** 兼容旧版落雪开关。 */
   enableSeasonalSnow?: boolean;
   /** 站点左上角品牌图标 */
   siteBrandIcon?: SiteBrandIconId;

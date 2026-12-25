@@ -2,7 +2,7 @@ import type { MatrixColorTheme, MatrixBootEffect } from "@/types/cfsm";
 import type { OverviewCardVisualMode } from "@/types/cfsm";
 import type { pickManagedThemeSettings } from "./utils";
 
-export type ThemeTabId = "home" | "card" | "cost" | "other" | "feedback";
+export type ThemeTabId = "home" | "card" | "cost" | "season" | "other" | "feedback";
 
 export interface ColorThemeOption {
   id: MatrixColorTheme;

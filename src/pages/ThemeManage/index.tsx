@@ -61,6 +61,7 @@ import { SiteSyncIndicator } from "./components/SiteSyncIndicator";
 import { OverviewTab } from "./tabs/OverviewTab";
 import { ServerTab } from "./tabs/ServerTab";
 import { CostTab } from "./tabs/CostTab";
+import { SeasonTab } from "./tabs/SeasonTab";
 import { OtherTab } from "./tabs/OtherTab";
 import { HelpTab } from "./tabs/HelpTab";
 
@@ -663,6 +664,8 @@ export function ThemeManage() {
               patchPremiumAcquiredAt={patchPremiumAcquiredAt}
             />
           )}
+
+          {activeTab === "season" && <SeasonTab options={draft.seasonal} onChange={value => patch("seasonal", value)} />}
 
           {activeTab === "other" && (
             <OtherTab

@@ -9,6 +9,7 @@ import {
   ListFilter,
   Server,
   CircleDollarSign,
+  Sparkles,
   Sliders,
   HelpCircle,
 } from "lucide-react";
@@ -114,6 +115,7 @@ export const THEME_TABS: ReadonlyArray<{
   { id: "home", label: "总览", hint: "顶部大盘与核心指标卡池", icon: ListFilter },
   { id: "card", label: "服务器", hint: "卡片样式、排序与网络延迟", icon: Server },
   { id: "cost", label: "资产", hint: "费用汇率与二手溢价", icon: CircleDollarSign },
+  { id: "season", label: "季节特效", hint: "四季氛围与节日装饰", icon: Sparkles },
   { id: "other", label: "其他", hint: "访客默认外观与全局设置", icon: Sliders },
   { id: "feedback", label: "帮助", hint: "常见问题与建议反馈", icon: HelpCircle },
 ];

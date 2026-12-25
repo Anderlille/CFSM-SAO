@@ -1,0 +1,61 @@
+.autumn-scene {
+  background:linear-gradient(#f2c27b38, transparent 240px);
+  --ridge:#dec6a2; --hill:#ccaa85; --meadow:#e9cb93; --earth:#dfb47b;
+  --tree0:#dfa65c; --tree1:#d38645; --tree2:#edbb62; --tree3:#be482a;
+  --trunk:#875234; --trail:#fff0bf;
+  --hut0:#934729; --hut1:#793926; --hut2:#ffe3a3; --hut3:#d39252;
+  --hut4:#9f4026; --hut5:#753026; --hut6:#ec9961; --hut7:#613331;
+  --hut8:#623333; --hut9:#853e28; --hut10:#8f482b; --hut11:#6e3521;
+  --hut12:#753026; --hut13:#69342d;
+}
+.autumn-overlay {
+  --bark:#80452e; --leaf0:#b93829; --leaf1:#e9972c; --leaf2:#eab744; --leaf3:#df612e;
+  position:fixed; inset:calc(57px + env(safe-area-inset-top,0px)) 0 0;
+  pointer-events:none; overflow:hidden; z-index:4;
+}
+.autumn-shore {
+  position:absolute; inset:auto 0 0; height:80px;
+}
+.autumn-ridges {
+  mask-image:linear-gradient(transparent,#000b 22%,#000 47%);
+}
+.autumn-shore svg,.autumn-scene canvas,.autumn-overlay canvas { position:absolute; inset:0; }
+.autumn-overlay canvas { width:100%;height:100% }
+.autumn-shore .autumn-home { left:auto }
+.maple-branch,.autumn-disc { position:absolute;top:var(--rise,0px) }
+.maple-branch {
+  width:220px;right:0;transform-origin:100% 0;
+  animation:maple-sway var(--branch-time) ease-in-out infinite alternate;
+}
+.autumn-disc {
+  right:238px;width:24px;height:24px;border-radius:50%;
+  background:#ffd37c;box-shadow:0 0 16px #ffbf5370;
+}
+:root[data-appearance="dark"] {
+  .autumn-overlay {--bark:#ae795b;--leaf0:#c34d36;--leaf1:#e49851;--leaf2:#e3ad60;--leaf3:#d87f3d}
+  .autumn-scene {
+    background:radial-gradient(ellipse 32% 130px at 80% 0,#da743542,transparent),linear-gradient(#27395f80,transparent 240px);
+    --ridge:#59516a; --hill:#363955; --meadow:#633e41; --earth:#332838;
+    --tree0:#9a4336; --tree1:#ad5332; --tree2:#753040; --tree3:#c17b3e;
+    --trunk:#281f32; --trail:#b07554;
+    --hut0:#201b26; --hut1:#362134; --hut2:#8c5550; --hut3:#5e3840;
+    --hut4:#473041; --hut5:#291f33; --hut6:#a56451; --hut7:#ffcf72;
+    --hut8:#ffdf94; --hut9:#552936; --hut10:#402633; --hut11:#392031;
+    --hut12:#663a36; --hut13:#ffdd90;
+  }
+  .autumn-home [fill="var(--hut7)"] { filter:drop-shadow(0 0 3px #ffb860) }
+  .autumn-disc {background:#ffedc4;box-shadow:0 0 14px #ffe5ae73}
+}
+.season-preview .autumn-overlay {position:absolute;inset:0}
+.season-preview .autumn-shore {height:56px}
+.season-preview .maple-branch {width:110px}
+.season-preview .autumn-disc {right:108px}
+@media(max-width:767px){
+  .autumn-shore {height:56px}
+  .maple-branch {width:110px}
+  .autumn-disc {right:108px}
+}
+.autumn-overlay[data-paused] .maple-branch {animation-play-state:paused}
+@keyframes maple-sway {from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.autumn-overlay[data-playing="false"] .maple-branch {animation:none}
+@media(prefers-reduced-motion:reduce){.maple-branch{animation:none}}

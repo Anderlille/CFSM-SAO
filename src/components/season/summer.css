@@ -1,0 +1,134 @@
+.summer-shore {
+  --island0: #8abcb4;
+  --island1: #669d99;
+  --island2: #e7d6ab;
+  --island3: #fffdeb;
+  --sail0: #a96446;
+  --sail1: #648286;
+  --sail2: #fffff1;
+  --sail3: #ffe6b3;
+  --sail4: #e49574;
+  --sail5: #effff9;
+  --hut0: #d4af80;
+  --hut1: #985f43;
+  --hut2: #ffedc8;
+  --hut3: #d99766;
+  --hut4: #c97651;
+  --hut5: #9e563c;
+  --hut6: #efae78;
+  --hut7: #437e81;
+  --hut8: #437e81;
+  --hut9: #985f43;
+  --hut10: #985f43;
+  --hut11: #985f43;
+  --hut12: #9e563c;
+  --hut13: #437e81;
+  --palm0: #985f43;
+  --palm1: #d4af80;
+  --palm2: #38847a;
+  --palm3: #6dab8b;
+  --palm4: #6dab8b;
+}
+:root[data-appearance="dark"] .summer-shore {
+  --island0: #244758;
+  --island1: #162f3c;
+  --island2: #1f3946;
+  --island3: #244454;
+  --sail0: #2f4051;
+  --sail1: #99abbe;
+  --sail2: #7fa5b6;
+  --sail3: #426c82;
+  --sail4: #e49574;
+  --sail5: #5AD8FF;
+  --hut0: #494450;
+  --hut1: #43383a;
+  --hut2: #3b5159;
+  --hut3: #263d49;
+  --hut4: #243744;
+  --hut5: #192b38;
+  --hut6: #4a5a60;
+  --hut7: #ffda8c;
+  --hut8: #ffda8c;
+  --hut9: #43383a;
+  --hut10: #43383a;
+  --hut11: #43383a;
+  --hut12: #192b38;
+  --hut13: #ffda8c;
+  --palm0: #43383a;
+  --palm1: #494450;
+  --palm2: #245054;
+  --palm3: #3f756b;
+  --palm4: #3f756b;
+}
+
+.summer-scene {
+  background: linear-gradient(#9fd8f22e,transparent 240px);
+}
+.summer-sky {
+  position:fixed;
+  inset:calc(57px + env(safe-area-inset-top,0px)) 0 auto;
+  height:135px;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:4;
+}
+.summer-sky svg {position:absolute; top:var(--rise,0px)}
+.summer-palm {right:0; width:220px; transform-origin:100% 0; animation:palm calc(6s * var(--rate)) ease-in-out infinite alternate}
+.summer-palm > g > g:nth-child(1) {fill:#79b3a3}
+.summer-palm > g > g:nth-child(2) {fill:#609e86}
+.summer-palm > g > g:nth-child(3) {fill:#367e73}
+.summer-disc {right:238px; width:24px; overflow:visible; filter:drop-shadow(0 0 9px #ffd27a66)}
+.summer-sky .night {display:none}
+.summer-gulls {left:0; opacity:0; animation:gulls calc(28s * var(--rate)) linear infinite}
+.summer-shore {position:absolute; inset:auto 0 0; height:80px; --sand:#f2d9a6; --shade:#e5c595; background:linear-gradient(transparent,#9fd8f249)}
+.summer-shore > * {position:absolute}
+.summer-island {left:4%; width:188px; bottom:35px}
+.summer-islet {left:59%; width:112px; bottom:36px}
+.summer-beach {bottom:0;right:0}
+.summer-sail {bottom:18px; left:32%; width:40px; animation:sail calc(3.7s * var(--rate)) ease-in-out infinite alternate}
+.summer-scene i {position:absolute; bottom:0; background:radial-gradient(circle at 30% 26%,#fff 0 9%,transparent 21%),radial-gradient(circle at 42% 38%,#56bfdb18 26%,#7ad9ed75 63%,#42a7bfad 73%);width:var(--bubble,8px);height:var(--bubble,8px);border-radius:50%;animation:float-up calc(23s * var(--rate)) linear infinite}
+.summer-scene i:nth-child(2) {--bubble:5px}
+.summer-scene i:nth-child(3) {--bubble:10px}
+.summer-scene i:nth-child(4) {--bubble:4px}
+.summer-scene i:nth-child(5) {--bubble:7px}
+.summer-scene i:nth-child(6) {--bubble:6px}
+:root[data-appearance="dark"] {
+  .summer-scene {background:linear-gradient(#558fb429,transparent 240px)}
+  .summer-sky .night {display:inline}
+  .summer-sky .day {display:none}
+  .summer-palm > g > g:nth-child(1) {fill:#305459}
+  .summer-palm > g > g:nth-child(2) {fill:#396761}
+  .summer-palm > g > g:nth-child(3) {fill:#498274}
+  .summer-shore {--sand:#526c81;--shade:#40586b;background:linear-gradient(transparent,#25445b80)}
+  .summer-beach [fill="var(--hut7)"] {filter:drop-shadow(0 0 3px #ffc362)}
+}
+.season-preview .summer-sky {position:absolute;inset:0 0 auto}
+@media(max-width:767px) {
+  .summer-palm {width:100px}
+  .summer-disc {right:108px}
+  .summer-shore {height:56px}
+  .summer-island {width:100px; bottom:24px}
+}
+.season-preview .summer-palm {width:100px}
+.season-preview .summer-disc {right:108px}
+.season-preview .summer-shore {height:56px}
+.season-preview .summer-island {width:100px;bottom:24px}
+@keyframes palm {from{transform:rotate(-1deg)}to{transform:rotate(1.6deg)}}
+@keyframes sail {from{transform:translateY(-2px) rotate(-3deg)}to{transform:translateY(1px) rotate(2deg)}}
+@keyframes gulls {
+  0%,18%,100% {opacity:0;transform:translateX(0)}
+  20% {opacity:.8}
+  35% {opacity:0;transform:translateX(62vw)}
+}
+@keyframes float-up {
+  0%,100% {opacity:0}
+  15%,80% {opacity:.75}
+  50% {transform:translate(3px,-48vh)}
+  100% {transform:translateY(-97vh)}
+}
+.summer-sky[data-playing="false"] *, .summer-scene[data-hidden] *,
+.summer-scene[data-hidden] + .summer-sky * {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce) {
+  .summer-sky * {animation:none}
+  .summer-scene i {display:none}
+}

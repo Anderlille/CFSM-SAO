@@ -219,7 +219,7 @@ export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
     enableHomeSort: settings.enableHomeSort,
     homeSortField: settings.homeSortField,
     homeSortDirection: settings.homeSortDirection,
-    enableSeasonalSnow: settings.enableSeasonalSnow,
+    seasonal: settings.seasonal,
     siteBrandIcon: settings.siteBrandIcon,
     enableDarkBrandColor: settings.enableDarkBrandColor,
     offlineNodesFirst: settings.offlineNodesFirst,

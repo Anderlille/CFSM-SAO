@@ -1,0 +1,93 @@
+html.winter-viewport { scrollbar-gutter: auto; }
+html.winter-viewport body { max-width: calc(100vw - var(--winter-gutter)); }
+/* 快捷按钮保持原坐标。存在真实滚动条时，不重复预留宽度。 */
+html.winter-viewport .floating-controls {
+  margin-right: max(0px, calc(100% - 100vw + var(--winter-gutter)));
+}
+.season-scene.winter-scene, .winter-overlay {
+  --twig: #766859;
+  --needles: #245649;
+  --spruce: #467e66;
+  --frost: #e6f1fa;
+  --far: #dfe8f1;
+  --mid: #ccdcea;
+  --near: #aec6d9;
+  --peak: #f0f6fa;
+  --cabin: #819bb2;
+  --sky-opacity: .24;
+  position: fixed;
+  inset: calc(57px + env(safe-area-inset-top, 0px)) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-appearance="dark"] :is(.winter-scene,.winter-overlay) {
+  --twig: #837563;
+  --needles: #2b594c;
+  --spruce: #487864;
+  --frost: #bdd2e1;
+  --far: #17212c;
+  --mid: #22313f;
+  --near: #334758;
+  --peak: #2b3c4d;
+  --cabin: #192631;
+  --sky-opacity: .16;
+}
+.winter-overlay { z-index: 4; }
+.winter-overlay[data-paused] *, .winter-scene[data-paused] * {
+  animation-play-state: paused !important;
+}
+.winter-overlay *, .winter-scene * { pointer-events: none; }
+.winter-scene canvas, .winter-overlay canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.winter-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 240px;
+  opacity: var(--sky-opacity);
+  background: linear-gradient(#bfd4ea, transparent);
+}
+.winter-pine {
+  position: absolute;
+  top: var(--pine-y, 0px);
+  right: 0;
+  width: 148px;
+  transform-origin: top right;
+  animation: pine-sway 6s ease-in-out infinite;
+}
+.winter-horizon {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(10vh,80px);
+}
+.winter-horizon svg { position: absolute; bottom: 0; width: 100%; height: 100%; }
+.winter-horizon .winter-wood { width: auto; max-width: 36%; }
+.winter-left { left: 0; }
+.winter-right { right: 0; transform: scaleX(-1); }
+.winter-window { fill: var(--far); }
+:root[data-appearance="dark"] .winter-window {
+  fill: #ffdb8d;
+  animation: winter-breathe 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 3px #ffad45);
+}
+.winter-light {
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: winter-breathe 3s ease-in-out infinite;
+}
+@keyframes pine-sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes winter-breathe { 0%,100% { opacity: .72; } 50% { opacity: 1; } }
+@media (max-width: 767px) {
+  .winter-pine { width: 106px; }
+  .winter-horizon { height: min(7vh,56px); }
+  .winter-horizon .winter-wood { height: auto; }
+}
+.season-preview :is(.season-scene.winter-scene,.winter-overlay) { position: absolute; inset: 0; }
+.season-preview .winter-pine { width: 96px; }
+.season-preview .winter-horizon { height: 42px; }
+@media (prefers-reduced-motion: reduce) {
+  .winter-overlay *, .winter-scene * { animation: none !important; }
+}

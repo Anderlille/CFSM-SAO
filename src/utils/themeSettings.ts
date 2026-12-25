@@ -1,3 +1,4 @@
+import { normalizeSeasonal, defaults as seasonalDefaults, type SeasonalOptions } from "./seasons";
 import type {
   MetricColorKey,
   PingLatencyColors,
@@ -514,7 +515,7 @@ export interface ResolvedThemeSettings {
   enableHomeSort: boolean;
   homeSortField: HomeSortField;
   homeSortDirection: HomeSortDirection;
-  enableSeasonalSnow: boolean;
+  seasonal: SeasonalOptions;
   siteBrandIcon: SiteBrandIconId;
   enableDarkBrandColor: boolean;
   /** 离线节点排最前面；默认 false = 置底。 */
@@ -590,7 +591,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   enableHomeSort: true,
   homeSortField: "default",
   homeSortDirection: HOME_SORT_NATURAL_DIRECTION.default,
-  enableSeasonalSnow: false,
+  seasonal: seasonalDefaults,
   siteBrandIcon: DEFAULT_SITE_BRAND_ICON,
   enableDarkBrandColor: true,
   offlineNodesFirst: false,
@@ -1140,7 +1141,7 @@ export function normalizeThemeSettings(
     homeDefaultGroup: normalizeHomeDefaultGroup(settings?.homeDefaultGroup),
     enableHomeSort: enabledUnlessFalse(settings?.enableHomeSort),
     ...normalizeHomeSortDefault(settings?.homeSortField, settings?.homeSortDirection),
-    enableSeasonalSnow: settings?.enableSeasonalSnow === true,
+    seasonal: normalizeSeasonal(settings?.seasonal, settings?.enableSeasonalSnow === true),
     siteBrandIcon: isSiteBrandIconId(settings?.siteBrandIcon)
       ? settings.siteBrandIcon
       : DEFAULT_SITE_BRAND_ICON,

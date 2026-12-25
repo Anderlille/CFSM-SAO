@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { seasonPreview } from "@/utils/seasons";
+import { safeLazy } from "@/utils/safeLazy";
+import { Suspense, useState, useEffect } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Lock, WifiOff, RotateCw, ArrowRight } from "lucide-react";
 import { TurnstileGate } from "./TurnstileGate";
@@ -29,6 +31,8 @@ import {
   isMatrixColorTheme,
 } from "@/utils/themeSettings";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+
+const SeasonalScene = safeLazy(() => import("../season/SeasonalScene"));
 
 export function AppShell() {
   useAppearance();
@@ -153,6 +157,7 @@ export function AppShell() {
   const isThemeManage =
     new URLSearchParams(search).get("view") === "theme-manage" ||
     (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "theme-manage");
+  const previewSeason = seasonPreview(search, window.location.search);
   const isHomeDashboard = normalizedPath === "/" && !isThemeManage;
   const canHydrateHome =
     isHomeDashboard &&
@@ -173,6 +178,9 @@ export function AppShell() {
       data-dark-brand-color={currentDarkBrandColor ? "true" : "false"}
     >
       <TurnstileGate />
+      {canHydrateHome && !isCheckingShell && themeSettings.isReady && (previewSeason || themeSettings.seasonal.enabled) && (
+        <Suspense fallback={null}><SeasonalScene options={themeSettings.seasonal} override={previewSeason} /></Suspense>
+      )}
       {/* SAO 风格顶部导航 Bar 框架 */}
       <header className="mao-top-nav-bar">
         <div className={`mx-auto flex h-14 w-full max-w-430 items-center justify-between px-3 sm:px-5 md:px-6 lg:px-8${showVisitor ? " mao-nav-with-visitor" : ""}`}>
