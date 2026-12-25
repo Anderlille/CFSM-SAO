@@ -104,7 +104,7 @@ function readings(line: CurveLine, sample?: CurveSample) {
     : loss === 100 ? "不可达" : "无样本";
   return {
     latency: latency == null ? empty : `${trimFixed(latency, 1)} ms`,
-    loss: loss == null ? "—" : `${trimFixed(loss, 2)}%`,
+    loss: loss == null ? "—" : `${sample ? trimFixed(loss, 1) : loss.toFixed(1)}%`,
   };
 }
 
