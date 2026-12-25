@@ -62,8 +62,9 @@ jobs:
         run: |
           set -euo pipefail
           version="v$(node -p "require('./package.json').version")"
-          # 优先级：手动填的 changelog > CHANGELOG.md 里对应版本的第一行 > 源码提交标题。
+          # 优先级：手动填的 changelog > 本次源码提交标题 > CHANGELOG.md 对应版本第一行。
           note="${CHANGELOG:-}"
+          [ -n "${note}" ] || note="$(git log -1 --pretty=%s)"
           if [ -z "${note}" ] && [ -f CHANGELOG.md ]; then
             note="$(awk -v want="## ${version}" '
               $0 == want { found = 1; next }
@@ -71,7 +72,6 @@ jobs:
               found && NF { print; exit }
             ' CHANGELOG.md)"
           fi
-          [ -n "${note}" ] || note="$(git log -1 --pretty=%s)"
           {
             echo "message<<RELEASE_NOTE_EOF"
             echo "${version} ${note}"
