@@ -3,7 +3,7 @@ import type { SeasonalOptions } from "@/utils/seasons";
 type Settings = Pick<SeasonalOptions, "speed" | "density" | "cards" | "winterInteractive">;
 type Drift = { at: number; x: number; y: number; dx: number; dy: number };
 type BrushMark = { at: number; depth: number };
-type Bank = { left: number; top: number; width: number; radius: number; cleared: Map<number, BrushMark> };
+type Bank = { left: number; top: number; width: number; radius: number; layer: HTMLCanvasElement | null; cleared: Map<number, BrushMark> };
 
 const layers = [
   { size: 6, alpha: .3, speed: 18 },
@@ -12,6 +12,8 @@ const layers = [
 ];
 const tau = Math.PI * 2;
 const cards = ".server-card, .compact-node-card, .mini-node-card, .sample-card";
+// 雪脊向上超出卡片上沿的最大距离，单卡画布的预留高度。
+const ridgePad = 8;
 
 export function snowCount(mobile: boolean, density: number, slow: boolean) {
   const cap = mobile ? 14 : 30;
@@ -57,7 +59,7 @@ function drawFlake(ctx: CanvasRenderingContext2D, radius: number) {
   ctx.stroke();
 }
 
-export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, options: Settings, preview: boolean) {
+export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, ridgeLayer: HTMLElement, options: Settings, preview: boolean) {
   const sky = canvas.getContext("2d");
   const rim = edge.getContext("2d");
   const root = canvas.parentElement?.parentElement;
@@ -78,22 +80,26 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
   const visible = new Map<Element, Bank>();
   const banks = new WeakMap<Element, Bank>();
   const debris: Drift[] = [];
-  let width = 0, height = 0, originX = 0, originY = 0;
+  let width = 0, height = 0, originX = 0, originY = 0, edgeX = 0, edgeY = 0;
   let handle = 0, time = 0, last = 0, lastDraw = -1, lastEdge = -1;
   let active = true, slow = false, slowFrames = 0, dirty = true;
   let pointer: { x: number; y: number } | null = null;
   const dark = () => document.documentElement.dataset.appearance === "dark";
 
   function measure() {
-    const rect = edge.getBoundingClientRect();
-    originX = rect.left;
-    originY = rect.top;
+    // 雪脊画布随页面内容滚动，位置用文档坐标记录；上下滚动时卡片与画布一起移动，不需要逐帧重新定位。
+    const box = ridgeLayer.getBoundingClientRect();
+    originX = box.left;
+    originY = box.top;
+    const rimBox = edge.getBoundingClientRect();
+    edgeX = rimBox.left;
+    edgeY = rimBox.top;
     for (const [el, bank] of visible) {
-      const box = el.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
       bank.radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-      bank.left = box.left - originX;
-      bank.top = box.top - originY;
-      bank.width = box.width;
+      bank.left = rect.left - originX;
+      bank.top = rect.top - originY;
+      bank.width = rect.width;
     }
   }
 
@@ -146,61 +152,94 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
     pointer = null;
   }
 
-  function drawBanks(ctx: CanvasRenderingContext2D) {
+  // 每条雪脊单独画在随文档滚动的窄画布上，浏览器原生滚动即可让它与卡片上沿保持贴合。
+  function drawBank(bank: Bank) {
+    const span = bank.width;
+    if (span <= 0) {
+      if (bank.layer) bank.layer.style.display = "none";
+      return;
+    }
+    const radius = bank.radius;
+    const tall = Math.ceil(ridgePad + radius + 2);
+    let layer = bank.layer;
+    if (!layer) {
+      layer = document.createElement("canvas");
+      layer.setAttribute("aria-hidden", "true");
+      bank.layer = layer;
+    }
+    if (!layer.isConnected) ridgeLayer.appendChild(layer);
+    layer.style.display = "";
+    layer.style.left = bank.left + "px";
+    layer.style.top = bank.top - ridgePad + "px";
+    layer.style.width = span + "px";
+    layer.style.height = tall + "px";
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const bufferWidth = Math.max(1, Math.round(span * dpr));
+    const bufferHeight = Math.max(1, Math.round(tall * dpr));
+    if (layer.width !== bufferWidth || layer.height !== bufferHeight) {
+      layer.width = bufferWidth;
+      layer.height = bufferHeight;
+    }
+    const ctx = layer.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(bufferWidth / span, 0, 0, bufferHeight / tall, 0, 0);
+    ctx.clearRect(0, 0, span, tall);
+    const night = dark();
+    // 以边框外缘为基准，只压住 1px 边框的上半部分，沿圆角弧线逐渐收薄。
+    const inset = Math.ceil(radius * .24 / 2) * 2;
+    const end = span - inset;
+    const base = (x: number) => {
+      const offset = Math.max(0, radius - Math.min(x, span - x));
+      return ridgePad + .6 + radius - Math.sqrt(Math.max(0, radius * radius - offset * offset));
+    };
+    const gradient = ctx.createLinearGradient(0, ridgePad - 5, 0, ridgePad + 1);
+    gradient.addColorStop(0, night ? "#cadaeb" : "#ffffff");
+    gradient.addColorStop(.55, night ? "#adc4d8" : "#EDF6FF");
+    if (!night) gradient.addColorStop(.84, "#DAEAF8");
+    gradient.addColorStop(1, night ? "#819db8" : "#C5D8EA");
+    ctx.fillStyle = gradient;
+    const crest = night ? null : new Path2D();
+    ctx.beginPath();
+    ctx.moveTo(inset, base(inset));
+    crest?.moveTo(inset, base(inset));
+    for (let x = inset; x < end; x += 2) {
+      const thickness = reduced.matches ? 4 : snowHeight(time, 0);
+      const phase = bank.left * .13;
+      const mound = Math.cos(x / 10 + phase + .65 * Math.sin(x / 17));
+      const contour = .68 + .19 * mound + .13 * Math.sin(x / 24 + phase);
+      const t = Math.min(1, (x - inset) / 16, (end - x) / 16);
+      const mark = bank.cleared.get(x);
+      const depth = mark && !reduced.matches ? remainingDepth(mark, time) : 0;
+      if (mark && time - mark.at >= 15) bank.cleared.delete(x);
+      const full = thickness * contour;
+      const film = 1 + .12 * Math.sin(x / 6 + phase);
+      const remaining = full - Math.max(0, full - film) * depth;
+      const y = base(x) - remaining * smooth(t);
+      ctx.lineTo(x, y);
+      crest?.lineTo(x, y);
+    }
+    ctx.lineTo(end, base(end));
+    crest?.lineTo(end, base(end));
+    for (let x = end - 1; x > span - radius; x--) ctx.lineTo(x, base(x));
+    ctx.lineTo(radius, base(radius));
+    for (let x = radius - 1; x >= inset; x--) ctx.lineTo(x, base(x));
+    ctx.closePath();
+    ctx.fill();
+    if (crest && (reduced.matches || time > 0)) {
+      ctx.save();
+      ctx.strokeStyle = "#B7D0E8";
+      ctx.lineWidth = 1;
+      ctx.lineJoin = "round";
+      ctx.globalAlpha = reduced.matches ? 1 : Math.min(1, snowHeight(time, 0));
+      ctx.stroke(crest);
+      ctx.restore();
+    }
+  }
+
+  // 固定层只保留屏幕空间的飘雪、被拂落的雪屑等瞬时元素。
+  function drawFront(ctx: CanvasRenderingContext2D) {
     ctx.clearRect(0, 0, width, height);
     const night = dark();
-    for (const { left, top, width: span, radius, cleared } of visible.values()) {
-      if (top < 0 || top > height + 6 || span <= 0) continue;
-      // 以边框外缘为基准，只压住 1px 边框的上半部分，沿圆角弧线逐渐收薄。
-      const inset = Math.ceil(radius * .24 / 2) * 2;
-      const end = span - inset;
-      const base = (x: number) => {
-        const offset = Math.max(0, radius - Math.min(x, span - x));
-        return top + .6 + radius - Math.sqrt(Math.max(0, radius * radius - offset * offset));
-      };
-      const gradient = ctx.createLinearGradient(0, top - 5, 0, top + 1);
-      gradient.addColorStop(0, night ? "#cadaeb" : "#ffffff");
-      gradient.addColorStop(.55, night ? "#adc4d8" : "#EDF6FF");
-      if (!night) gradient.addColorStop(.84, "#DAEAF8");
-      gradient.addColorStop(1, night ? "#819db8" : "#C5D8EA");
-      ctx.fillStyle = gradient;
-      const crest = night ? null : new Path2D();
-      ctx.beginPath();
-      ctx.moveTo(left + inset, base(inset));
-      crest?.moveTo(left + inset, base(inset));
-      for (let x = inset; x < end; x += 2) {
-        const thickness = reduced.matches ? 4 : snowHeight(time, 0);
-        const phase = left * .13;
-        const mound = Math.cos(x / 10 + phase + .65 * Math.sin(x / 17));
-        const contour = .68 + .19 * mound + .13 * Math.sin(x / 24 + phase);
-        const t = Math.min(1, (x - inset) / 16, (end - x) / 16);
-        const mark = cleared.get(x);
-        const depth = mark && !reduced.matches ? remainingDepth(mark, time) : 0;
-        if (mark && time - mark.at >= 15) cleared.delete(x);
-        const full = thickness * contour;
-        const film = 1 + .12 * Math.sin(x / 6 + phase);
-        const remaining = full - Math.max(0, full - film) * depth;
-        const y = base(x) - remaining * smooth(t);
-        ctx.lineTo(left + x, y);
-        crest?.lineTo(left + x, y);
-      }
-      ctx.lineTo(left + end, base(end));
-      crest?.lineTo(left + end, base(end));
-      for (let x = end - 1; x > span - radius; x--) ctx.lineTo(left + x, base(x));
-      ctx.lineTo(left + radius, base(radius));
-      for (let x = radius - 1; x >= inset; x--) ctx.lineTo(left + x, base(x));
-      ctx.closePath();
-      ctx.fill();
-      if (crest && (reduced.matches || time > 0)) {
-        ctx.save();
-        ctx.strokeStyle = "#B7D0E8";
-        ctx.lineWidth = 1;
-        ctx.lineJoin = "round";
-        ctx.globalAlpha = reduced.matches ? 1 : Math.min(1, snowHeight(time, 0));
-        ctx.stroke(crest);
-        ctx.restore();
-      }
-    }
     ctx.fillStyle = night ? "#c6def2" : "#bbd3ed";
     for (let i = debris.length - 1; i >= 0; i--) {
       const d = debris[i], t = time - d.at;
@@ -228,15 +267,18 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
   function push(x: number, y: number) {
     if (!active || reduced.matches || document.hidden) return;
     if (!handle) refresh();
-    pointer = { x: x - originX, y: y - originY };
+    const box = ridgeLayer.getBoundingClientRect();
+    const local = { x: x - box.left, y: y - box.top };
+    const skyRect = canvas.getBoundingClientRect();
+    pointer = { x: x - skyRect.left, y: y - skyRect.top };
     for (const bank of visible.values()) {
-      const local = pointer.x - bank.left;
-      const dy = pointer.y - (bank.top - 2);
-      if (Math.abs(dy) >= brushRadius || local < -brushRadius || local > bank.width + brushRadius) continue;
+      const offset = local.x - bank.left;
+      const dy = local.y - (bank.top - 2);
+      if (Math.abs(dy) >= brushRadius || offset < -brushRadius || offset > bank.width + brushRadius) continue;
       let displaced = 0;
-      const start = Math.max(0, Math.ceil((local - brushRadius) / 2) * 2);
-      for (let i = start; i <= Math.min(bank.width, local + brushRadius); i += 2) {
-        const depth = brushDepth(Math.hypot(i - local, dy));
+      const start = Math.max(0, Math.ceil((offset - brushRadius) / 2) * 2);
+      for (let i = start; i <= Math.min(bank.width, offset + brushRadius); i += 2) {
+        const depth = brushDepth(Math.hypot(i - offset, dy));
         if (!depth) continue;
         const previous = bank.cleared.get(i);
         const before = previous ? remainingDepth(previous, time) : 0;
@@ -250,7 +292,7 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
         for (let i = 0; i < amount && debris.length < 64; i++) {
           const side = i % 2 ? 1 : -1;
           debris.push({
-            x: pointer.x + side * Math.random() * 6, y: bank.top - 2,
+            x: x - edgeX + side * Math.random() * 6, y: box.top + bank.top - 2 - edgeY,
             at: time, dx: side * (15 + Math.random() * 48), dy: 35 + Math.random() * 33,
           });
         }
@@ -278,9 +320,10 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
       measure();
       lastEdge = time;
     }
-    if (dirty || debris.length || (options.cards && updateEdge) || (mobile.matches && lastDraw === time)) {
-      drawBanks(rim!);
+    if (options.cards && (dirty || updateEdge)) {
+      for (const bank of visible.values()) drawBank(bank);
     }
+    if (dirty || debris.length || (mobile.matches && lastDraw === time)) drawFront(rim!);
     dirty = false;
     if (!reduced.matches && (options.density * options.speed || options.cards)) handle = requestAnimationFrame(tick);
   }
@@ -306,16 +349,25 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
     const touch = e.touches[0];
     if (touch) push(touch.clientX, touch.clientY);
   };
+  // 离开视口或已从页面移除的卡片不再保留雪脊画布，回到视口时按原位置重画。
+  function release(el: Element) {
+    const bank = banks.get(el);
+    if (bank?.layer) {
+      bank.layer.remove();
+      bank.layer = null;
+    }
+    visible.delete(el);
+  }
   const observer = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (target === canvas) {
         active = isIntersecting;
         synchronize();
       } else if (isIntersecting && target.isConnected) {
-        const bank = banks.get(target) ?? { left: 0, top: 0, width: 0, radius: 0, cleared: new Map() };
+        const bank = banks.get(target) ?? { left: 0, top: 0, width: 0, radius: 0, layer: null, cleared: new Map() };
         banks.set(target, bank);
         visible.set(target, bank);
-      } else visible.delete(target);
+      } else release(target);
     }
     refresh();
   });
@@ -327,7 +379,7 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
       observer.observe(el);
     } else if (!add && tracked.delete(el)) {
       observer.unobserve(el);
-      visible.delete(el);
+      release(el);
       refresh();
     }
   }
@@ -371,8 +423,8 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
     window.addEventListener("touchmove", onTouch, passive);
   }
   function onScroll() {
+    // 松枝仍做视差；雪脊画布位于文档流内，由浏览器随页面原生滚动，无需在滚动事件里重算位置。
     if (!preview) edge.parentElement?.style.setProperty("--pine-y", -Math.min(80, Math.max(0,window.scrollY))+"px");
-    refresh();
   }
   onScroll();
   window.addEventListener("scroll", onScroll, { ...passive, capture:true });
@@ -385,5 +437,6 @@ export function mountWinter(canvas: HTMLCanvasElement, edge: HTMLCanvasElement, 
     observer.disconnect();
     resize.disconnect();
     appearance.disconnect();
+    for (const el of tracked) release(el);
   };
 }

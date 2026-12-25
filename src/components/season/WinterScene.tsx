@@ -90,10 +90,11 @@ export function WinterScene({ options, preview, lights }: {
 
   const snow = useRef<HTMLCanvasElement>(null);
   const edge = useRef<HTMLCanvasElement>(null);
+  const ridgeline = useRef<HTMLDivElement>(null);
   const { speed, density, cards, winterInteractive } = options;
   useEffect(() => {
-    if (snow.current && edge.current) {
-      return mountWinter(snow.current, edge.current, { speed, density, cards, winterInteractive }, preview);
+    if (snow.current && edge.current && ridgeline.current) {
+      return mountWinter(snow.current, edge.current, ridgeline.current, { speed, density, cards, winterInteractive }, preview);
     }
   }, [speed, density, cards, winterInteractive, preview]);
 
@@ -104,6 +105,7 @@ export function WinterScene({ options, preview, lights }: {
       {options.bottom && <Landscape/>}
       <canvas ref={snow}/>
     </div>
+    <div className="winter-banks" ref={ridgeline} aria-hidden="true" />
     <div className="winter-overlay" aria-hidden="true">
       <canvas ref={edge} />
       {options.top && <Pine lights={lights}/>}

@@ -33,6 +33,20 @@ html.winter-viewport .floating-controls {
   --sky-opacity: .16;
 }
 .winter-overlay { z-index: 4; }
+/* 卡片雪脊跟随文档滚动：画布放在页面内容层内，避免固定层在惯性滚动时落后于卡片。 */
+.winter-banks {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.winter-banks canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+}
 .winter-overlay[data-paused] *, .winter-scene[data-paused] * {
   animation-play-state: paused !important;
 }
