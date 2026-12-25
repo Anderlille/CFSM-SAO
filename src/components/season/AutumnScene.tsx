@@ -78,13 +78,7 @@ export function AutumnScene({options,preview,compact}:{options:SeasonalOptions;p
       html.style.setProperty("--winter-gutter",gutter+"px");
       html.classList.add("winter-viewport");
     }
-    const parallax=leaves.current?.parentElement;
-    const scroll=()=>parallax?.style.setProperty("--rise",-Math.min(scrollY,150)+"px");
-    scroll();
-    window.addEventListener("scroll",scroll,{passive:true});
     return ()=>{
-      window.removeEventListener("scroll",scroll);
-      parallax?.style.removeProperty("--rise");
       if(gutter>0){
         html.classList.remove("winter-viewport");
         html.style.removeProperty("--winter-gutter");

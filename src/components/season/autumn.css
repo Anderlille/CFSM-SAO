@@ -24,7 +24,7 @@
 }
 .autumn-shore svg,.autumn-scene canvas { position:absolute; inset:0; }
 .autumn-shore .autumn-home { left:auto }
-.maple-branch,.autumn-disc { --deco-drop:42px; position:absolute;top:calc(var(--rise,0px) + var(--deco-drop)) }
+.maple-branch,.autumn-disc { --deco-drop:30px; position:absolute;top:var(--deco-drop) }
 .maple-branch {
   width:220px;right:0;transform-origin:100% 0;
   animation:maple-sway var(--branch-time) ease-in-out infinite alternate;

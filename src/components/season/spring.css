@@ -55,9 +55,9 @@
   height:100%;
 }
 .spring-willow {
-  --deco-drop:42px;
+  --deco-drop:30px;
   position:absolute;
-  top:calc(var(--willow-y,0px) + var(--deco-drop));
+  top:var(--deco-drop);
   right:0;
   width:136px;
   fill:var(--twig);
