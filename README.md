@@ -2,9 +2,9 @@
 
 面向 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的探针主题。首页可以按时间查看延迟和丢包，点击节点默认进入 Ping 详情。支持单线、三网、方格与曲线，以及随日期变化的四季装饰。
 
-由 [ALtransmutaion](https://github.com/ALtransmutaion) 基于 **[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) v2.6.1** 二次开发并独立维护。原主题的布局、配色体系与监控功能归功于 WAOR 及上游贡献者。本仓库仅发布 CFSM 版本。
+由 [ALtransmutaion](https://github.com/ALtransmutation) 基于 **[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) v2.6.1** 二次开发并独立维护。原主题的布局、配色体系与监控功能归功于 WAOR 及上游贡献者。本仓库仅发布 CFSM 版本。
 
-[安装地址](https://github.com/ALtransmutaion/CFSM-SMAX/tree/dist) · [更新记录](CHANGELOG.md) · [上游文档](https://github.com/WAOR/CFSM-SAO#readme) · [许可与致谢](#许可与致谢)
+[安装地址](https://github.com/ALtransmutation/CFSM-SMAX/tree/dist) · [更新记录](CHANGELOG.md) · [上游文档](https://github.com/WAOR/CFSM-SAO#readme) · [许可与致谢](#许可与致谢)
 
 ![秋季深色首页，三台节点使用三网曲线，分别展示绿色、橙黄色和红色的剩余天数](docs/images/anderlille/overview.png)
 
@@ -19,7 +19,7 @@ https://github.com/ALtransmutaion/CFSM-SMAX/tree/dist
 ```
 
 - `dist` 提供已构建的主题，`main` 保存源码。已经安装上游版的用户，需要将安装来源切换为上面的地址才能跟随本版更新。
-- 如需固定版本，请在 [dist 提交历史](https://github.com/ALtransmutaion/CFSM-SMAX/commits/dist/) 选择构建记录，将安装地址末尾的 `dist` 换成该次构建的完整 40 位提交 SHA。
+- 如需固定版本，请在 [dist 提交历史](https://github.com/ALtransmutation/CFSM-SMAX/commits/dist/) 选择构建记录，将安装地址末尾的 `dist` 换成该次构建的完整 40 位提交 SHA。
 - 页脚 GitHub、主题帮助与版本检查指向本仓库。请通过自定义地址安装，尊重原作者对相似衍生版提交主题市场的说明。
 
 ## 这一版改了什么
