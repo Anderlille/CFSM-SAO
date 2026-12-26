@@ -15,7 +15,7 @@
 在 CFSM 后台打开「主题商店」，选择自定义仓库安装，粘贴以下地址并启用主题。
 
 ```text
-https://github.com/ALtransmutaion/CFSM-SMAX/tree/dist
+https://github.com/ALtransmutation/CFSM-SMAX/tree/dist
 ```
 
 - `dist` 提供已构建的主题，`main` 保存源码。已经安装上游版的用户，需要将安装来源切换为上面的地址才能跟随本版更新。
