@@ -2,7 +2,7 @@
 
 面向 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的探针主题。首页可以按时间查看延迟和丢包，点击节点默认进入 Ping 详情。支持单线、三网、方格与曲线，以及随日期变化的四季装饰。
 
-由 [ALtransmutaion](https://github.com/ALtransmutation) 基于 **[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) v2.6.1** 二次开发并独立维护。原主题的布局、配色体系与监控功能归功于 WAOR 及上游贡献者。本仓库仅发布 CFSM 版本。
+由 [ALtransmutation](https://github.com/ALtransmutation) 基于 **[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) v2.6.1** 二次开发并独立维护。原主题的布局、配色体系与监控功能归功于 WAOR 及上游贡献者。本仓库仅发布 CFSM 版本。
 
 [安装地址](https://github.com/ALtransmutation/CFSM-SMAX/tree/dist) · [更新记录](CHANGELOG.md) · [上游文档](https://github.com/WAOR/CFSM-SAO#readme) · [许可与致谢](#许可与致谢)
 
