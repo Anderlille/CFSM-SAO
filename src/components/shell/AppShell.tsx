@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useAuth } from "@/hooks/useAuth";
 import { usePublicConfig } from "@/hooks/usePublicConfig";
-import { useSiteMetadata, readStoredSiteMetadata } from "@/hooks/useSiteMetadata";
+import { FALLBACK_TITLE, useSiteMetadata, readStoredSiteMetadata } from "@/hooks/useSiteMetadata";
 import { useTurnstileVerificationRequired } from "@/hooks/useTurnstileVerification";
 import { useMetricColorsSync } from "@/hooks/useMetricColors";
 import { useNodeStoreStatus } from "@/hooks/useNode";
@@ -72,7 +72,7 @@ export function AppShell() {
   const siteName =
     publicConfig.data?.sitename?.trim() ||
     cachedMeta.siteName ||
-    (publicConfig.isPending ? "" : "CF-Server-Monitor");
+    (publicConfig.isPending ? "" : FALLBACK_TITLE);
 
   // 即时响应和防闪烁逻辑：优先读取本地缓存，防止初次渲染闪烁默认图标
   const cachedBrandIcon = readStoredSiteBrandIcon();

@@ -31,6 +31,7 @@ describe("theme version parsing", () => {
       await loadModule();
 
     expect(parseThemeVersionMeta("SAO v1.0.0")).toBe("1.0.0");
+    expect(parseThemeVersionMeta("CFSM-SMAX v2.6.3")).toBe("2.6.3");
     expect(parseThemeVersionMeta("SAO")).toBeNull();
     expect(extractThemeVersionFromHtml(RELEASE_HTML)).toBe("1.0.1");
 

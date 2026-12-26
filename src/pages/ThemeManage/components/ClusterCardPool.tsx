@@ -32,28 +32,28 @@ export interface ClusterModeCardMeta {
 export const CLUSTER_MODE_CARD_META: Record<ClusterOverviewMode, ClusterModeCardMeta> = {
   classic: {
     id: "classic",
-    label: "SAO 趋势大盘",
+    label: "SMAX 趋势大盘",
     shortLabel: "趋势大盘",
     desc: "用平滑曲线实时展现整体在线率与上下行网络流速。",
     icon: Layers,
   },
   nodes: {
     id: "nodes",
-    label: "SAO 方格矩阵",
+    label: "SMAX 方格矩阵",
     shortLabel: "方格矩阵",
     desc: "每台机器显示为一个方块，一眼看清哪台负载高或掉线。",
     icon: LayoutGrid,
   },
   "worldmap-dotted": {
     id: "worldmap-dotted",
-    label: "SAO 点状地图",
+    label: "SMAX 点状地图",
     shortLabel: "点状地图",
     desc: "以正交圆点世界地图展示全球节点地理分布，悬停预览并支持点击筛选。",
     icon: Globe,
   },
   "worldmap-outline": {
     id: "worldmap-outline",
-    label: "SAO 轮廓地图",
+    label: "SMAX 轮廓地图",
     shortLabel: "轮廓地图",
     desc: "以经典大陆海岸线世界地图展示全球节点地理分布，悬停预览并支持点击筛选。",
     icon: MapIcon,

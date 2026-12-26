@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import pkg from "../../package.json" with { type: "json" };
 
-const STORAGE_KEY = "cfsm_sao_anderlille_update_cache";
+const STORAGE_KEY = "cfsm_smax_update_cache";
 const CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 小时检查一次，防 GitHub API 触发限流
 
 interface UpdateState {
@@ -37,7 +37,7 @@ function getNextMockVersion(version: string): string {
   return `v${major}.${minor}.${patch}`;
 }
 
-export function useThemeUpdate(repo = "Anderlille/CFSM-SAO") {
+export function useThemeUpdate(repo = "Anderlille/CFSM-SMAX") {
   const currentVersion = `v${pkg.version || "1.0.0"}`;
   const mockNextVersion = getNextMockVersion(currentVersion);
 

@@ -762,7 +762,7 @@ export function installDevMockApi() {
         turnstile_enabled: MOCK_TURNSTILE,
         turnstile_login_enabled: false,
         turnstile_site_key: MOCK_TURNSTILE ? MOCK_TURNSTILE_SITE_KEY : "",
-        site_title: "CFSM-SAO",
+        site_title: "CFSM-SMAX",
         display_mode: "bar",
         theme_options: mergedThemeOptions,
         verified: MOCK_TURNSTILE && turnstilePassed,
@@ -833,5 +833,5 @@ export function installDevMockApi() {
     return nativeFetch(input, init);
   };
 
-  console.info(`[CFSM-SAO] dev mock API enabled (${SERVERS.length} servers)`);
+  console.info(`[CFSM-SMAX] dev mock API enabled (${SERVERS.length} servers)`);
 }

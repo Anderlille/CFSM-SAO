@@ -64,7 +64,7 @@ export function SiteFooter() {
         <span className="home-footer-divider" aria-hidden="true" />
 
         {/* 主题标识 */}
-        <span className="home-footer-title">SAO</span>
+        <span className="home-footer-title">SMAX</span>
 
         <span className="home-footer-divider" aria-hidden="true" />
 
@@ -101,7 +101,7 @@ export function SiteFooter() {
 
         {/* GitHub 交互链接 */}
         <a
-          href="https://github.com/Anderlille/CFSM-SAO"
+          href="https://github.com/Anderlille/CFSM-SMAX"
           target="_blank"
           rel="noopener noreferrer"
           className="home-footer-github"

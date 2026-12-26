@@ -203,7 +203,7 @@ export function ServerTab({
           {[
             {
               value: "layered" as const,
-              label: "SAO 双层底座",
+              label: "SMAX 双层底座",
               badge: "LAYERED TRAY",
               desc: "卡片分上下两层：上层看硬件运行状态，底座单独看网络延迟。",
               icon: Layers,

@@ -92,7 +92,7 @@ function themeVersionMeta(version: string): Plugin {
     transformIndexHtml(html) {
       return html.replace(
         "</head>",
-        `  <meta name="theme-version" content="SAO v${version}" />\n  </head>`,
+        `  <meta name="theme-version" content="CFSM-SMAX v${version}" />\n  </head>`,
       );
     },
   };

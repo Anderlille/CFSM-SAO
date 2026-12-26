@@ -17,6 +17,20 @@ export interface PatternPreset {
 }
 
 export const PATTERN_PRESETS: Record<string, PatternPreset> = {
+  smax: {
+    id: "smax",
+    name: "SMAX",
+    indices: [
+      // S
+      0, 1, 2, 3, 20, 40, 41, 42, 43, 63, 80, 81, 82, 83,
+      // M
+      5, 9, 25, 26, 28, 29, 45, 47, 49, 65, 69, 85, 89,
+      // A
+      12, 31, 33, 51, 52, 53, 71, 73, 91, 93,
+      // X
+      15, 19, 36, 38, 57, 76, 78, 95, 99,
+    ],
+  },
   sao: {
     id: "sao",
     name: "SAO",
@@ -142,7 +156,7 @@ export const PATTERN_PRESETS: Record<string, PatternPreset> = {
   },
 };
 
-export const DEFAULT_PATTERN = PATTERN_PRESETS.sao.indices;
+export const DEFAULT_PATTERN = PATTERN_PRESETS.smax.indices;
 export const DEFAULT_PATTERN_SET = new Set<number>(DEFAULT_PATTERN);
 
 import type { UserMatrixPreset } from "@/types/cfsm";
@@ -191,7 +205,7 @@ export function saveUserMatrixPresets(presets: UserMatrixPreset[]): void {
 
 /**
  * 根据传入的自定义图案数组解析出最终生效的点阵像素索引 Set
- * - 当传入 null 或 undefined 时，回退到默认 SAO 点阵；
+ * - 当传入 null 或 undefined 时，回退到默认 SMAX 点阵；
  * - 当传入数组（包括空数组 []，代表清空画布）时，严格尊重用户所选像素集合。
  */
 export function getPatternPixelSet(custom?: number[] | null): Set<number> {

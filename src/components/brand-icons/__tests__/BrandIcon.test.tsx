@@ -74,7 +74,7 @@ describe("BrandIcon and SiteBrandIcon registry", () => {
       />,
     );
     expect(html).toContain("站点品牌图标");
-    expect(html).toContain("SAO 雷达");
+    expect(html).toContain("SMAX 雷达");
     expect(html).toContain("心跳脉冲");
     expect(html).toContain("幸运四叶草");
     expect(html).toContain("调皮幽灵");

@@ -40,7 +40,7 @@ export function SeasonTab({ options, onChange }: { options: SeasonalOptions; onC
         <div className="season-preview">
           <Suspense fallback={null}><SeasonalScene options={{...options,enabled:true}} preview/></Suspense>
           <div className="season-sample">
-            <div className="flex gap-2 items-center mb-3 font-bold"><span className="mao-nav-brand-icon"><Activity/></span>CFSM-SAO</div>
+            <div className="flex gap-2 items-center mb-3 font-bold"><span className="mao-nav-brand-icon"><Activity/></span>CFSM-SMAX</div>
             <div className="sample-card text-sm">
               <strong>示例节点</strong><span className="float-right text-emerald-500">在线</span>
               <div className="flex justify-between mt-3 text-xs"><span>CPU 24%</span><span>延迟 38 ms</span><span>丢包 0%</span></div>

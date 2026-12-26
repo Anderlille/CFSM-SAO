@@ -15,6 +15,7 @@ describe("MatrixPatternEditor Component & Pattern Utilities", () => {
     );
 
     // 检查预设按钮（不含已被移除的星星预设）
+    expect(html).toContain("SMAX");
     expect(html).toContain("SAO");
     expect(html).toContain("EVA");
     expect(html).toContain("PING");
@@ -31,7 +32,7 @@ describe("MatrixPatternEditor Component & Pattern Utilities", () => {
     expect(html).not.toContain("重置");
 
     expect(html).toContain("mao-pattern-canvas");
-    expect(html).toContain("已点亮 40 / 100 格");
+    expect(html).toContain("已点亮 46 / 100 格");
   });
 
   it("renders empty canvas when value is an empty array", () => {

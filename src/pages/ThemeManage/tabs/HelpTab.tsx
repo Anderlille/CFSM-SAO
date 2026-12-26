@@ -562,7 +562,7 @@ export function HelpTab({
               >
                 <div className="space-y-4">
                   <p className="text-xs text-(--text-muted) leading-relaxed">
-                    SAO 主题目前适配了三大探针。为确保您的反馈能由对应仓库维护者快速跟进，请优先在当前使用的项目仓库中提交 Issue。
+                    CFSM-SMAX 适用于 CF-Server-Monitor。Komari 和 Monitor 的 SAO 主题由原作者维护，请按实际使用的项目选择反馈入口。
                   </p>
 
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -678,25 +678,25 @@ export function HelpTab({
               {/* 面板 4：关于与致谢 */}
               <InstancePanel
                 kicker="关于"
-                title="关于 SAO 主题"
+                title="关于 CFSM-SMAX"
                 aside={<Sparkles size={16} />}
               >
                 <div className="rounded-2xl border border-(--hairline) bg-[color-mix(in_srgb,var(--bg-card)_55%,transparent)] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-(--text-primary)">
-                        CFSM SAO Theme
+                        CFSM-SMAX
                       </span>
                       <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border border-(--hairline) bg-(--bg-card) text-(--accent-500)">
                         {currentVersion}
                       </span>
                     </div>
                     <p className="text-xs text-(--text-muted)">
-                      Anderlille 二开版 · 基于 WAOR 的 CFSM-SAO
+                      基于 WAOR/CFSM-SAO 二次开发
                     </p>
                   </div>
                   <a
-                    href="https://github.com/Anderlille/CFSM-SAO"
+                    href="https://github.com/Anderlille/CFSM-SMAX"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-(--hairline) bg-(--bg-card) text-(--text-primary) hover:border-(--accent-500) hover:text-(--accent-500) shadow-xs transition-colors shrink-0 cursor-pointer"

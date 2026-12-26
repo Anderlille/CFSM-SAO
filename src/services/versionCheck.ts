@@ -12,14 +12,14 @@ import { fetchWithTimeout } from "@/utils/abort";
  */
 
 export const THEME_RELEASE_INDEX_URL =
-  "https://raw.githubusercontent.com/Anderlille/CFSM-SAO/dist/index.html";
+  "https://raw.githubusercontent.com/Anderlille/CFSM-SMAX/dist/index.html";
 
-const LATEST_THEME_CACHE_KEY = "cfsm-sao:anderlille:theme-latest-version";
+const LATEST_THEME_CACHE_KEY = "cfsm-smax:theme-latest-version";
 const LATEST_THEME_TTL_MS = 12 * 60 * 60 * 1000;
 const LATEST_THEME_FAILURE_TTL_MS = 60 * 60 * 1000;
 const LATEST_THEME_TIMEOUT_MS = 8_000;
 
-/** `SAO v1.0.0` → `1.0.0`；读不出返回 null。 */
+/** `CFSM-SMAX v1.0.0` → `1.0.0`；读不出返回 null。 */
 export function parseThemeVersionMeta(content: unknown): string | null {
   if (typeof content !== "string") return null;
   const match = content.trim().match(/v?(\d+(?:\.\d+)+)$/i);

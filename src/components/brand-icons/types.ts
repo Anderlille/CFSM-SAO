@@ -35,9 +35,9 @@ export interface SiteBrandIconOption {
 export const SITE_BRAND_ICON_OPTIONS: readonly SiteBrandIconOption[] = [
   {
     id: "sao-radar",
-    name: "SAO 雷达",
+    name: "SMAX 雷达",
     enName: "sao-radar",
-    desc: "经典 SAO 雷达扫描同心圆，科技探索与锁定目标",
+    desc: "经典 SMAX 雷达扫描同心圆，科技探索与锁定目标",
     component: SaoRadarIcon,
   },
   {
