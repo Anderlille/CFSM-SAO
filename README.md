@@ -2,9 +2,9 @@
 
 面向 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的探针主题。首页可以按时间查看延迟和丢包，点击节点默认进入 Ping 详情。支持单线、三网、方格与曲线，以及随日期变化的四季装饰。
 
-由 [Anderlille](https://github.com/Anderlille) 基于 **[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) v2.6.1** 二次开发并独立维护。原主题的布局、配色体系与监控功能归功于 WAOR 及上游贡献者。本仓库仅发布 CFSM 版本。
+由 [ALtransmutaion](https://github.com/ALtransmutaion) 基于 **[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) v2.6.1** 二次开发并独立维护。原主题的布局、配色体系与监控功能归功于 WAOR 及上游贡献者。本仓库仅发布 CFSM 版本。
 
-[安装地址](https://github.com/Anderlille/CFSM-SMAX/tree/dist) · [更新记录](CHANGELOG.md) · [上游文档](https://github.com/WAOR/CFSM-SAO#readme) · [许可与致谢](#许可与致谢)
+[安装地址](https://github.com/ALtransmutaion/CFSM-SMAX/tree/dist) · [更新记录](CHANGELOG.md) · [上游文档](https://github.com/WAOR/CFSM-SAO#readme) · [许可与致谢](#许可与致谢)
 
 ![秋季深色首页，三台节点使用三网曲线，分别展示绿色、橙黄色和红色的剩余天数](docs/images/anderlille/overview.png)
 
@@ -15,11 +15,11 @@
 在 CFSM 后台打开「主题商店」，选择自定义仓库安装，粘贴以下地址并启用主题。
 
 ```text
-https://github.com/Anderlille/CFSM-SMAX/tree/dist
+https://github.com/ALtransmutaion/CFSM-SMAX/tree/dist
 ```
 
 - `dist` 提供已构建的主题，`main` 保存源码。已经安装上游版的用户，需要将安装来源切换为上面的地址才能跟随本版更新。
-- 如需固定版本，请在 [dist 提交历史](https://github.com/Anderlille/CFSM-SMAX/commits/dist/) 选择构建记录，将安装地址末尾的 `dist` 换成该次构建的完整 40 位提交 SHA。
+- 如需固定版本，请在 [dist 提交历史](https://github.com/ALtransmutaion/CFSM-SMAX/commits/dist/) 选择构建记录，将安装地址末尾的 `dist` 换成该次构建的完整 40 位提交 SHA。
 - 页脚 GitHub、主题帮助与版本检查指向本仓库。请通过自定义地址安装，尊重原作者对相似衍生版提交主题市场的说明。
 
 ## 这一版改了什么
@@ -42,7 +42,7 @@ https://github.com/Anderlille/CFSM-SMAX/tree/dist
 
 **延迟**分为五档。极佳档保持纯色，超过极佳门槛才显示斜纹。
 
-![延迟五档阈值及斜纹预览](docs/images/anderlille/latency.png)
+![延迟五档阈值及斜纹预览](docs/images/Anderlille/latency.png)
 
 **丢包**分为无丢包、轻度、中度和重度。0% 保持纯色，非零丢包按档位叠加斜纹。无样本时不画斜纹。
 
@@ -103,6 +103,4 @@ npm run dev
 ## 许可与致谢
 
 - **上游原作**　[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) · Copyright © 2026 WAOR。保留 [MIT 许可全文](LICENSE)。再分发时请保留版权与许可声明。
-- **访客信息**　参考 [Tokinx/Emerald](https://github.com/Tokinx/cf-server-monitor-theme-emerald) 的访客卡片并适配本主题。涉及该项目的内容遵循其 [MITNC-1.0 许可及第 2 节限制](licenses/Tokinx.txt)。
-- **曲线交互**　设计参考 [VoyagerProbe/Glassmorphism-Plus](https://github.com/VoyagerProbe/Glassmorphism-Plus)，按 CFSM 的采样和分档规则实现。[参考项目许可](licenses/VoyagerProbe.txt)。
 - 感谢 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 及[上游列出的社区项目与贡献者](https://github.com/WAOR/CFSM-SAO#readme)。安装包在 `assets/licenses/` 中附带上述许可文件。
