@@ -692,11 +692,11 @@ export function HelpTab({
                       </span>
                     </div>
                     <p className="text-xs text-(--text-muted)">
-                      服务于探针数据呈现本身的高自由度模块化主题
+                      Anderlille 二开版 · 基于 WAOR 的 CFSM-SAO
                     </p>
                   </div>
                   <a
-                    href="https://github.com/WAOR/CFSM-SAO"
+                    href="https://github.com/Anderlille/CFSM-SAO"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-(--hairline) bg-(--bg-card) text-(--text-primary) hover:border-(--accent-500) hover:text-(--accent-500) shadow-xs transition-colors shrink-0 cursor-pointer"

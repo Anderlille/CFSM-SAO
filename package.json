@@ -1,10 +1,12 @@
 {
   "name": "cfsm-theme-sao",
   "private": true,
-  "version": "2.6.1",
+  "version": "2.6.2",
   "type": "module",
-  "description": "CFSM-Theme-SAO - A restrained modern theme for CF-Server-Monitor",
+  "description": "CFSM-SAO · Anderlille 版，基于 WAOR 的 CFSM-SAO 开发，支持分档网络曲线、访客信息与四季装饰",
   "author": "WAOR",
+  "contributors": ["Anderlille"],
+  "repository": "github:Anderlille/CFSM-SAO",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

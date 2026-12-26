@@ -1,242 +1,108 @@
-# SAO 系列探针主题 (SAO Series Probe Theme)
+# CFSM-SAO · Anderlille 版
 
-<p align="center">
-  <strong>服务于探针数据呈现本身的高自由度模块化主题</strong>
-</p>
+面向 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 的探针主题。首页可以按时间查看延迟和丢包，点击节点默认进入 Ping 详情。支持单线、三网、方格与曲线，以及随日期变化的四季装饰。
 
-<p align="center">
-  <a href="https://github.com/WAOR/Komari-Theme-SAO">🌸 Komari 端</a> &nbsp;|&nbsp; 
-  <a href="https://github.com/WAOR/CFSM-SAO">☁️ CFSM 端</a> &nbsp;|&nbsp; 
-  <a href="https://github.com/WAOR/Monitor-SAO">⚡ 极简探针端</a>
-</p>
+由 [Anderlille](https://github.com/Anderlille) 基于 **[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) v2.6.1** 二次开发并独立维护。原主题的布局、配色体系与监控功能归功于 WAOR 及上游贡献者。本仓库仅发布 CFSM 版本。
 
-<p align="center">
-  <img src="https://img.shields.io/badge/license-MIT-blue" alt="License">
-  <img src="https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen" alt="Node Version">
-  <img src="https://img.shields.io/badge/TypeScript-Strict-blue" alt="TypeScript">
-</p>
+[安装地址](https://github.com/Anderlille/CFSM-SAO/tree/dist) · [更新记录](CHANGELOG.md) · [上游文档](https://github.com/WAOR/CFSM-SAO#readme) · [许可与致谢](#许可与致谢)
 
-<p align="center">
-  <img src="./preview.png" alt="Theme Preview" width="100%">
-</p>
+![秋季深色首页，三台节点使用三网曲线，分别展示绿色、橙黄色和红色的剩余天数](docs/images/anderlille/overview.png)
 
+> 本页截图使用模拟的服务器、网络采样和访客数据。图中的阈值与颜色可在主题设置里修改。
 
-### ✨ 2.5 全新特性
+## 安装与更新
 
-#### 🎨 配色方案
-* **新增「云雾抹茶」**：全新精调的抹茶质感配色，现已设为**当前默认方案**；同时优化「命运石之门」「EVA」「经典标准」配色方案，请在总览设置中重新切换任意配色方案体验全新配色；
-
-* **配色方案单向联动**：在「总览设置 > 配色方案」中切换配色时，会自动单向联动同步对应的「服务器与卡片配色」配套预设；在服务器设置页面改变服务器卡片颜色不会反向同步至全局。
-
-#### ✨ 视觉与交互
-* **集群状态卡片支持 3D 翻转**：点击卡片空白区域即可临时在趋势大盘与方格矩阵之间 3D 翻转；
-* **新增「冬夜落雪」季节特效**：默认关闭，可在「主题设置 > 其他设置」中按需开启；
-* **新增「深色模式彩色标识」**：LOGO 与站点名称将随配色方案自动变色（默认开启，可在「其他设置」中关闭；<em>注：目前彩色标识仅适配「云雾抹茶」「命运石之门」</em>）；
-* **站点图标与名称微调**：优化显示尺寸比例，并支持在「其他设置」中自由切换 LOGO 图标；
-#### 🔧 布局与体验优化
-* **新增按运行时长排序**：服务器卡片支持按「运行时长」排序，并优化各排序选项描述文案，含义更清晰；
-* **收敛首页操作入口**：将原位于服务器集群右上角的「卡片排序按钮」归拢至右上角折叠菜单，首页视觉更整洁；
-* **统一配色设置路径**：将原位于右上角折叠菜单的「卡片颜色设置」整合至「主题设置 > 服务器设置」中；
-* **修复总览设置页层级**：解决设置项排版嵌套过深的问题，操作路径更扁平直观。
-
-
----
-
-### 🎨  2.0 特性
-* **全新透白磨砂与通透质感**：2.0 版本确立了高通透半透明磨砂毛玻璃主题基调，彻底告别单薄生硬的平面表现，深浅模式卡片均极具立体感；
-* **SAO 双层底座服务器卡片**：节点卡片引入全新立体双层底座形态，与LuminaPlus 经典卡片样式自由切换，信息聚合层次分明；
-* **指标数据图形化呈现**：总览指标小卡全面接入高精度数据微图（实时带宽波浪双曲线、今日流量 7h 出入站柱状图、平均 CPU 频谱律动柱等），支持指标卡片微图动/静态模式切换；
-* **三网丢包指标卡片**：电信、联通、移动分线透视，直观掌握骨干网丢包波动，右上角内嵌专属弹窗支持自由挑选参评节点；
-* **资产多币种汇率换算**：支持选择 CNY、USD、EUR 等结算货币并自动计算剩余价值；
-* **稳定评分卡片**：基于丢包+抖动偏离+晚高峰突增算法的线路稳定性评分卡片，客观呈现过去24小时的服务器线路稳定性评分并进行排名。
-
-
----
-
-### 🎨  1.0 特性
-* **首页流光幻彩用户昵称**：问候语搭载动态渐变流光昵称，Komari 端自动同步后端账户，CFSM 与 Monitor 端支持登录后点击直接快速编辑；
-* **中性碳黑与护眼浅灰**：纯正中性深色底色；浅色模式降低视觉眩光；
-* **资产数据一键防窥**：敏感节点费用与资产总值默认隐藏，支持顶栏快捷键一键安全截图分享；
-* **iOS 灵动岛全景融入**：安全区色彩自然漫延至状态栏与灵动岛背后，彻底消除顶部色彩断层。
----
-
-### 🎮 集群状态双形态自由切换
-支持在主题管理中根据集群规模与偏好自由切换集群状态呈现方案：
-
-#### 〰️ 「SAO 趋势大盘」
-专为小集群打磨的集群状态呈现方案：
-* **分段式在线健康指示格**：单机一格映射存活状态，全站在线率一目了然；
-* **SVG 实时吞吐波形**：轻量贝塞尔实时曲线，内置自适应标尺算法，流畅呈现瞬带宽状态；
-
-#### 🔲 「SAO 方格矩阵」
-专为大规模集群打造的高密度俯瞰热力看板：
-* **整屏机架热力**：突破趋势大盘的单行在线绿限制，单屏容纳上百台机器，溢出无缝垂直滚动；
-* **实时吞吐动态梯级**：单机方格根据对应服务器的实时吞吐呈现动态色彩梯级变幻；
-* **联动主题配色方案**：方块色彩联动主题配色方案，更多个性化配色将随版本持续扩充；
-* **微型点阵画板与开场预设**：配备 20×5 微型像素 DIY 画板，内置多种点阵图案、文字等常用预设，支持一键载入、支持用户自定义绘制开场图案跨设备漫游同步；
-* **开屏激光扫光动效**：主题内置多款开屏动效设计并将持续更新，动效结束呼吸聚能后平滑切入实时集群数据；
-* **闲置机位灵动呼吸填充**：可选开启闲置插槽模拟数据，周期性随机变幻速率，保持整屏矩阵饱满生动。
-
----
-
-### 🏷️ 节点高级彩色标签定制 (Radix Colors)
-各探针原生支持的色彩非常有限。SAO 主题在前端层面全量引入并支持了完整的 [Radix UI Colors](https://www.radix-ui.com/themes/docs/theme/color) 调色板，可在后台为线路或节点自由指定丰富的高定专属色彩：
-
-* **🌸 Komari 端指定语法**：在后台节点标签中填写 `标签名<颜色>`，多标签用分号 `;` 分隔：
-  ```text
-  CN2GIA<Blue>;9929<Tomato>;CMIN2<Grass>;精品网<Amber>
-  ```
-* **☁️ CFSM 端指定语法**：在后台节点备注中填写 `标签名-颜色`，多标签用英文逗号 `,` 分隔：
-  ```text
-  CN2GIA-Blue,9929-Tomato,CMIN2-Grass,精品网-Amber
-  ```
-* **⚡ 极简探针端说明**：因当前极简探针官方服务端尚未提供节点标签（Tags）字段，该功能暂处于冻结等待期，待服务端后续开放后主题将第一时间跟进适配。
-* **支持的色彩池**：全量支持 Radix UI 规范色彩名（不区分大小写）：
-  > `Tomato` · `Red` · `Ruby` · `Crimson` · `Pink` · `Plum` · `Purple` · `Violet` · `Iris` · `Indigo` · `Blue` · `Cyan` · `Teal` · `Jade` · `Green` · `Grass` · `Lime` · `Mint` · `Sky` · `Amber` · `Yellow` · `Orange` · `Gold` · `Bronze` 等。
-
----
-
-## 📸 视觉效果预览
-
-### 🎬 动态效果实录 (Video Demo)
-
-https://github.com/user-attachments/assets/0540209f-442d-4977-b872-ff04821e0843
-
----
-
-### 🖥️ 桌面端集群全景 (Desktop Overview)
-
-#### ✨ 全新默认配色：云雾抹茶 (Aurora Glow)
-| 深色模式 (Dark Mode) | 浅色模式 (Light Mode) |
-| :---: | :---: |
-| <img src="./docs/images/云雾抹茶-深色模式.png" alt="深色模式 云雾抹茶配色" width="100%" /> | <img src="./docs/images/云雾抹茶-浅色模式.png" alt="浅色模式 云雾抹茶配色" width="100%" /> |
-
-#### 1. 深色极客体系 (Dark Mode)
-| EVA 初号机配色 · 方格矩阵 | 命运石之门配色 · 方格矩阵 |
-| :---: | :---: |
-| <img src="./docs/images/dark+EVA配色+方格矩阵.png" alt="深色模式 EVA 初号机配色 方格矩阵" width="100%" /> | <img src="./docs/images/dark+命运石之门配色+方格矩阵.png" alt="深色模式 命运石之门配色 方格矩阵" width="100%" /> |
-
-#### 2. 浅色典雅体系 (Light Mode)
-| 经典标准配色 · 方格矩阵 | 命运石之门配色 · 方格矩阵 |
-| :---: | :---: |
-| <img src="./docs/images/light+经典标准配色+方格矩阵.png" alt="浅色模式 经典标准配色 方格矩阵" width="100%" /> | <img src="./docs/images/light+命运石之门配色+方格矩阵.png" alt="浅色模式 命运石之门配色 方格矩阵" width="100%" /> |
-
-| 经典标准配色 · 趋势大盘 | EVA 初号机配色 · 趋势大盘 |
-| :---: | :---: |
-| <img src="./docs/images/light+经典标准配色+趋势大盘.png" alt="浅色模式 经典标准配色 趋势大盘" width="100%" /> | <img src="./docs/images/light+EVA配色+趋势大盘.png" alt="浅色模式 EVA 初号机配色 趋势大盘" width="100%" /> |
-
----
-
-### ⚙️ 主题设置与 DIY 高级定制 (Customization & Layouts)
-
-| SAO 指标卡池（自由点选与拖拽重排） | SAO 方格机架矩阵与开屏动效设定 |
-| :---: | :---: |
-| <img src="./docs/images/SAO指标卡池.png" alt="SAO 指标卡池" width="100%" /> | <img src="./docs/images/SAO%20方格矩阵.png" alt="SAO 方格矩阵" width="100%" /> |
-
-| 实时带宽评级徽章自定义 (DIY) |
-| :---: |
-| <img src="./docs/images/带宽评级徽章DIY.png" alt="带宽评级徽章 DIY" width="100%" /> |
-
----
-
-### 📱 移动端精细响应式适配 (Mobile Experience)
-
-| 云雾抹茶配色 · 深色模式 | 云雾抹茶配色 · 浅色模式 |
-| :---: | :---: |
-| <img src="./docs/images/云雾抹茶-深色模式-移动端.jpg" alt="移动端 云雾抹茶配色 深色模式" width="100%" /> | <img src="./docs/images/云雾抹茶-浅色模式-移动端.jpg" alt="移动端 云雾抹茶配色 浅色模式" width="100%" /> |
-
-| 移动端全息方块矩阵呈现 (EVA 配色) | 移动端多功能主题设置抽屉 |
-| :---: | :---: |
-| <img src="./docs/images/移动端+EVA配色+方块矩阵%20呈现效果.png" alt="移动端 EVA 配色方块矩阵" width="100%" /> | <img src="./docs/images/移动端%20主题设置.png" alt="移动端 主题设置" width="100%" /> |
-
----
-
-## 🧩 多端特性对比矩阵
-
-| 核心特性 / 维度               |                         🌸 Komari 端                          |                      ⚡ 极简探针端                       |                  ☁️ CFSM 端                   |
-| :---------------------- | :----------------------------------------------------------: | :------------------------------------------------: | :------------------------------------------: |
-| **方格矩阵**                |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **趋势大盘**                |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **磨砂玻璃卡片**              |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **带宽评级徽章自定义**           |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **双层底座服务器卡片**           |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **指标卡专属动态微图**           |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **微图动/静态模式切换**          |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **首页流光幻彩昵称**            |                           🤖 自动读取                            |                     ✏️ 点击编辑保存                      |                  ✏️ 点击编辑保存                   |
-| **三网丢包指标卡片**            |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **资产多币种汇率换算**           |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **稳定评分指标卡片 & 天梯榜**      |                           🏆 独占支持                            |                      ❌ 受限暂未支持                      |                   ❌ 受限暂未支持                   |
-| **指标小卡数量**              |                          ✅ 14 张指标卡片                          |                     ✅ 13 张指标卡片                     |                  ✅ 12 张指标卡片                  |
-| **主题配色方案**              |                           ✅ 持续更新中                            |                      ✅  持续更新中                      |                   ✅  持续更新中                   |
-| **开屏动效 & 点阵画板**         |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **主题更新感知提示**            |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **地区标签惯性拖动 & 超限自动循环滚动** |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **光柱色彩 & 延迟丢包阈值自定义**    |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **主题设置随改随存**            |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **资产隐蔽保护**              |                             ✅ 支持                             |                        ✅ 支持                        |                     ✅ 支持                     |
-| **节点标签自定义色彩**           |                     🏷️ 指定色彩 (`标签<颜色>`)                      |                     ⏳ 待后端开放接口                      |              🏷️ 指定色彩 (`标签-颜色`)              |
-| **部署方式**                |                     主题商店搜索一键安装 / 上传 ZIP                      |                 填入仓库地址一键安装 / 上传压缩包                 |             主题商店搜索一键启用 / 仓库地址安装              |
-| **项目地址**                | [Komari-Theme-SAO](https://github.com/WAOR/Komari-Theme-SAO) | [Monitor-SAO](https://github.com/WAOR/Monitor-SAO) | [CFSM-SAO](https://github.com/WAOR/CFSM-SAO) |
-
----
-
-## 🏷️ 多端版本号规范与维护机制
-
-**SAO 系列探针主题**目前涵盖 [Komari-Theme-SAO](https://github.com/WAOR/Komari-Theme-SAO)、[CFSM-SAO](https://github.com/WAOR/CFSM-SAO) 与 [Monitor-SAO](https://github.com/WAOR/Monitor-SAO) 三个版本。为兼顾**跨端核心功能演进的一致性**与**单一探针平台差异化适配的灵活性**，三端主题版本号遵循以下维护约定：
+在 CFSM 后台打开「主题商店」，选择自定义仓库安装，粘贴以下地址并启用主题。
 
 ```text
-v 主版本 . 次版本 . 修订版本  (规范格式: vX.Y.Z)
-   │        │        │
-   │        │        └── 单端专属补丁/小修小补（Patch，各端按需独立递增，不追求一致）
-   └────────┴─────────── 跨端核心功能与架构重塑（Major.Minor，三端严格对齐）
+https://github.com/Anderlille/CFSM-SAO/tree/dist
 ```
 
-- **前两位（`X.Y` - 主版本与功能代际）**：代表跨端通用的新功能、重大特性与架构重塑（如全新主题配色、动效升级、自定义光柱、设置后台重构等）。三端主题在此层级保持**严格对齐**，确保多平台用户享有相同的功能体验与视觉质感。
-- **末位（`Z` - 单端修订补丁）**：代表针对特定探针后端的专属修复、接口兼容与小修小补。
-  - 由于各探针服务端（Komari、CFSM、极简探针）的底层技术栈、接口规范与更新节奏各不相同，当某一端需要单独修复平台缺陷或优化特定机制时，仅独立递增该端的末位补丁号；
-  - 其他未受影响的端保持既有稳定版本，**日常维护期各端末尾修订号不追求刻意对齐**；
-  - **跨端汇合机制**：当后续推出跨端通用的新特性、迭代至下一个功能代际（如递增次版本号进入新的 `X.(Y+1).0`）时，三端版本号将再次同步对齐，末位补丁号归零。
+- `dist` 提供已构建的主题，`main` 保存源码。已经安装上游版的用户，需要将安装来源切换为上面的地址才能跟随本版更新。
+- 如需固定版本，请在 [dist 提交历史](https://github.com/Anderlille/CFSM-SAO/commits/dist/) 选择构建记录，将安装地址末尾的 `dist` 换成该次构建的完整 40 位提交 SHA。
+- 页脚 GitHub、主题帮助与版本检查指向本仓库。请通过自定义地址安装，尊重原作者对相似衍生版提交主题市场的说明。
 
----
+## 这一版改了什么
 
-## 🚀 安装与部署
+### 01 · 在方格和曲线之间切换
 
-SAO 主题已上架三端各自的主题生态，均提供便捷的一键安装或离线部署支持：
+打开「主题设置 → 服务器 → 三网曲线显示」。单线模式沿用节点绑定或默认线路，多线模式分别展示各条线路。关闭开关即可恢复方格。
 
-### 🌸 Komari 端
-* **方式一：主题商店一键安装（推荐）**  
-  进入 Komari 管理后台「主题商店」，搜索 **SAO** 点击安装并启用。
-* **方式二：手动上传安装包**  
-  前往 [Komari-Theme-SAO Releases](https://github.com/WAOR/Komari-Theme-SAO/releases) 下载主题压缩包，在后台主题管理中上传启用。
+| 方格 · 春季浅色 | 曲线 · 夏季深色 |
+| :---: | :---: |
+| <img src="docs/images/anderlille/spring.png" width="330" alt="春季方格模式"> | <img src="docs/images/anderlille/summer.png" width="330" alt="夏季曲线模式"> |
 
-### ⚡ 极简探针端 (Monitor-Probe)
-* **方式一：仓库地址一键安装（推荐）**  
-  在极简探针管理后台「主题设置」页面，复制填入极简探针主题仓库地址 `https://github.com/WAOR/Monitor-SAO` 即可一键拉取安装。
-* **方式二：手动上传安装包**  
-  前往 [Monitor-SAO Releases](https://github.com/WAOR/Monitor-SAO/releases) 下载最新打包产物 `theme.tar.gz`，在后台主题设置页面上传启用。
+- **逐段分色**。上方曲线表示延迟，下方表示丢包率。每个时段按照各自的阈值着色，可滑动或点按查看读数。
+- **区分零值和缺样**。整段丢包为 0% 时保留正常档水平线。离线或缺少采样时断开，避免误读为零丢包。
+- **读数与历史窗口**。修正单线回退到方格的问题，统一两种模式的显示精度与多线时间窗口。保留方格的丢包数量估算、分档规则和透明度。不同屏宽可能显示不同数量的历史分段。
 
-### ☁️ CFSM 端 (CF-Server-Monitor)
-* **方式一：主题商店一键启用（推荐）**  
-  登录 CFSM 后台前往「主题商店」，搜索 **SAO** 主题点击启用即可。
-* **方式二：手动添加仓库地址（锁定特定版本）**  
-  在「主题商店」中填入自定义地址安装：
-  - 追踪最新发布版：`https://github.com/WAOR/CFSM-SAO/tree/dist`
-  - 锁定特定 Commit：`https://github.com/WAOR/CFSM-SAO/tree/<40位CommitSHA>`
+### 02 · 分别设置延迟、丢包的斜纹和颜色
 
----
+在「主题设置 → 服务器」中分别设置两个开关。实时预览会展示当前的阈值和配色。修复不同主题配色、紧凑卡和迷你卡的斜纹失效问题，开启斜纹仍保留每一档自己的颜色。
 
-## 💖 致谢
+**延迟**分为五档。极佳档保持纯色，超过极佳门槛才显示斜纹。
 
-感谢以下优秀开源项目与社区贡献者的付出：
-* **[stqfdyr/komari-theme-Lumina](https://github.com/stqfdyr/komari-theme-Lumina)**：初代优雅主题开创者。
-* **[shanyang242/Komari-Theme-LuminaPlus](https://github.com/shanyang242/Komari-Theme-LuminaPlus)**：出色的功能增强分支与架构设计。
-* **[volcano-1025/CFSM-Theme-LuminaPlus](https://github.com/volcano-1025/CFSM-Theme-LuminaPlus)**：CFSM 平台的早期移植探索。
-* **[guboysky/LuminaPlus](https://github.com/guboysky/LuminaPlus)**：Monitor 探针平台的移植尝试。
-* **[Montia37/komari-theme-purcarte](https://github.com/Montia37/komari-theme-purcarte)**：动态背景视频的设计与参考素材。
-* **[komari-monitor/komari](https://github.com/komari-monitor/komari)**、**[huilang-me/CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor/)** 与 **[monitor-probe/monitor](https://github.com/monitor-probe/monitor)**：探针监控服务端的作者及社区维护者。
+![延迟五档阈值及斜纹预览](docs/images/anderlille/latency.png)
 
----
+**丢包**分为无丢包、轻度、中度和重度。0% 保持纯色，非零丢包按档位叠加斜纹。无样本时不画斜纹。
 
-## 📄 开源许可证
+![丢包分档及斜纹预览](docs/images/anderlille/loss.png)
 
-SAO 系列主题基于 [MIT License](LICENSE) 开源发布。
+### 03 · 打开节点先看 Ping，按剩余天数提醒到期
+
+节点详情页将 Ping 放在负载之前。关闭 Ping 图表后仍可查看负载。
+
+![进入节点详情后默认选中 Ping](docs/images/anderlille/ping.png)
+
+| 首页剩余时间 | 提醒颜色 |
+| --- | --- |
+| 未设置到期时间 | 灰色 |
+| 15 天及以上，包括长期有效 | 绿色 |
+| 8–14 天 | 橙黄色 |
+| 1–7 天、今日到期或已过期 | 红色 |
+
+### 04 · 顶栏访客信息
+
+在「主题设置 → 其他 → 访客信息卡片」中开启或关闭。电脑与手机均可点击顶栏，在下方浮层查看 IP、位置、运营商、设备、浏览器和访问时间，展开时不增加顶栏高度。
+
+![访客信息默认遮蔽部分 IP，点击后在顶栏下方展开](docs/images/anderlille/visitor.png)
+
+**隐私提示**　此选项默认开启。访客浏览器会直接请求第三方 IP 定位服务，服务方可见请求来源 IP。收起时 IP 部分隐藏，展开会显示完整地址。服务列表与回退顺序见 [visitorInfo.ts](src/components/shell/visitorInfo.ts)。
+
+### 05 · 四季装饰与节日预览
+
+在「主题设置 → 季节特效」中启用。可自动跟随浏览器当地日期，也可指定季节，调节粒子数量、速度和不透明度，并单独控制移动端特效。页面隐藏时暂停，系统启用减少动态效果时保留静态装饰。
+
+![季节设置、自动切换与实时预览](docs/images/anderlille/settings.png)
+
+| 季节 | 自动日期 | 装饰与互动 | 临时预览 |
+| --- | --- | --- | --- |
+| 新柳春雨 | 3–5 月 | 柳枝、细雨、燕子和卡顶水花 | `?season=spring` |
+| 海岛晴夏 | 6–8 月 | 棕榈、潮汐与局部荧光，沿海面划动留下光点 | `?season=summer` |
+| 枫林晚照 | 9–11 月 | 轻划扬起落叶，偶尔一片停在卡顶再随风离开 | `?season=autumn` |
+| 冬日初雪 | 12–2 月 | 积雪约 45 秒成形，最厚 6px，可拂去并重新积起 | `?season=winter` |
+| 圣诞彩灯 | 12 月 20–26 日 | 开启顶部及节日装饰后，松枝亮起彩灯 | `?season=christmas` |
+
+| 枫林晚照 | 冬日初雪 · 圣诞彩灯 |
+| :---: | :---: |
+| <img src="docs/images/anderlille/autumn.png" width="330" alt="秋季浅色首页"> | <img src="docs/images/anderlille/christmas.png" width="330" alt="圣诞夜深色首页"> |
+
+例如将站点首页的 `/#/` 改为 `/?season=winter#/`。参数不写入主题设置，移除后恢复原有选择。卡顶水花、落叶和雪脊随文档滚动。更多测试记录见[四季验收](docs/四季验收.md)。
+
+## 本地开发
+
+```sh
+git clone https://github.com/Anderlille/CFSM-SAO.git
+cd CFSM-SAO
+npm ci
+npm run dev
+```
+
+发布前运行 `npm run typecheck`、`npm run lint`、`npm test` 和 `npm run build`。构建产物位于 `dist/`。推送至 `main` 后，[GitHub Actions](.github/workflows/build-theme.yml) 检查并发布到 `dist` 分支。
+
+## 许可与致谢
+
+- **上游原作**　[WAOR/CFSM-SAO](https://github.com/WAOR/CFSM-SAO) · Copyright © 2026 WAOR。保留 [MIT 许可全文](LICENSE)。再分发时请保留版权与许可声明。
+- **访客信息**　参考 [Tokinx/Emerald](https://github.com/Tokinx/cf-server-monitor-theme-emerald) 的访客卡片并适配本主题。涉及该项目的内容遵循其 [MITNC-1.0 许可及第 2 节限制](licenses/Tokinx.txt)。
+- **曲线交互**　设计参考 [VoyagerProbe/Glassmorphism-Plus](https://github.com/VoyagerProbe/Glassmorphism-Plus)，按 CFSM 的采样和分档规则实现。[参考项目许可](licenses/VoyagerProbe.txt)。
+- 感谢 [CF-Server-Monitor](https://github.com/huilang-me/CF-Server-Monitor) 及[上游列出的社区项目与贡献者](https://github.com/WAOR/CFSM-SAO#readme)。安装包在 `assets/licenses/` 中附带上述许可文件。

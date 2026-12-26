@@ -79,6 +79,16 @@ function devHostAssets(): Plugin {
 function themeVersionMeta(version: string): Plugin {
   return {
     name: "cfsm-theme-version",
+      generateBundle() {
+        // CFSM 要求安装包顶层只有 index.html 和 assets，许可随产物放在 assets 下。
+        for (const name of ["LICENSE", "licenses/Tokinx.txt", "licenses/VoyagerProbe.txt"]) {
+          this.emitFile({
+            type: "asset",
+            fileName: name === "LICENSE" ? "assets/licenses/WAOR.txt" : "assets/" + name,
+            source: fs.readFileSync(new URL("./" + name, import.meta.url), "utf8"),
+          });
+        }
+      },
     transformIndexHtml(html) {
       return html.replace(
         "</head>",

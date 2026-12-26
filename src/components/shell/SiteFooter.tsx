@@ -101,7 +101,7 @@ export function SiteFooter() {
 
         {/* GitHub 交互链接 */}
         <a
-          href="https://github.com/WAOR/CFSM-SAO"
+          href="https://github.com/Anderlille/CFSM-SAO"
           target="_blank"
           rel="noopener noreferrer"
           className="home-footer-github"
